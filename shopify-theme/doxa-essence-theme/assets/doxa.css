@@ -660,3 +660,7 @@ footer.foot{background:var(--wine);color:var(--cream);border-radius:28px 28px 0 
 .orders-closed .soon-btn{display:inline-flex}
 .orders-closed .soon-note{display:block;font-size:13px;line-height:1.6;margin:14px 0 4px;max-width:420px}
 .orders-closed [data-add],.orders-closed #addSelected,.orders-closed #bagBtn,.orders-closed .buybar,.orders-closed .gift,.orders-closed .gift-msg,.orders-closed .eta,.orders-closed .upsell{display:none!important}
+.foot-social{display:flex;gap:12px;justify-content:center;margin-top:26px}
+.foot-social a{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(245,241,232,.35);border-radius:30px;padding:10px 16px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--cream);transition:background .25s,color .25s}
+.foot-social a:hover{background:var(--cream);color:var(--wine)}
+.foot-social svg{width:16px;height:16px}
