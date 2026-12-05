@@ -9,7 +9,7 @@
     <p class="nl-note">News, new scents and stories. Unsubscribe any time.</p>
   </div>
   <nav class="foot-nav" aria-label="Footer menu"><a href="{{ settings.genesis_product.url | default: '/products/genesis' }}">The Genesis</a><a href="/pages/the-scent">The Scent</a><a href="/pages/our-story">Our Story</a><a href="/pages/community">Community</a><a href="/pages/contact">Contact</a>{%- for l in linklists['footer'].links -%}<a href="{{ l.url }}">{{ l.title }}</a>{%- endfor -%}</nav>
-  <div class="foot-bottom"><span>© {{ 'now' | date: '%Y' }} {{ shop.name }}</span><span>{{ powered_by_link }}</span></div>
+  <div class="foot-bottom"><span>© {{ 'now' | date: '%Y' }} {{ section.settings.copyright | default: shop.name }}</span></div>
 </footer>
 
 
@@ -28,6 +28,12 @@
       "id": "news_title",
       "label": "Newsletter title",
       "default": "Be part of the community."
+    },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Name in the copyright line",
+      "default": "Doxa Essence"
     }
   ]
 }
