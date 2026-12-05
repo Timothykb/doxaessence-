@@ -22,7 +22,7 @@ function openDialog(d){dialogs.forEach(x=>x.open&&x.close());d.showModal();}
 dialogs.forEach(d=>{d.querySelector('.close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close();});});
 const search=$('#search'),results=$('#search-results');
 const X0=window.DOXA||{u:{}};const entries=[
-  {title:'The Genesis',desc:'The beginning of everything.',href:X0.u.genesis,kw:'genesis chapter beginning perfume scent shop buy bottle eau de parfum sample gift'},
+  {title:'The Genesis',desc:'The beginning of everything.',href:X0.u.genesis,kw:'genesis chapter beginning perfume scent shop buy bottle eau de parfum gift'},
   {title:'The Scent',desc:'Light. Earth. Life.',href:X0.u.scent,kw:'scent notes light earth life bergamot pink pepper cardamom iris incense cashmere sandalwood amber vanilla iso e super'},
   {title:'Our Story',desc:'The story behind Doxa Essence.',href:X0.u.story,kw:'about doxa essence story greek glory god bible faith meaning'},
   {title:'Community',desc:'One scent. Many stories.',href:X0.u.community,kw:'community stories review testimony share'},

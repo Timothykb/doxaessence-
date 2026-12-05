@@ -36,7 +36,7 @@
   locale:{{ request.locale.iso_code | json }},
   bottle:{{ 'bottle.webp' | asset_url | json }},
   full:{% if v_full and v_full.id %}{id:{{ v_full.id }},price:{{ v_full.price }},title:{{ gp.title | json }}}{% else %}null{% endif %},
-  sample:{% if v_sample and v_sample.id %}{id:{{ v_sample.id }},price:{{ v_sample.price }},title:{{ v_sample.title | json }}}{% else %}null{% endif %},
+  sample:null,
   wrap:{% if wrap and wrap.selected_or_first_available_variant %}{id:{{ wrap.selected_or_first_available_variant.id }},price:{{ wrap.price }}}{% else %}null{% endif %},
   eta:{{ settings.eta_text | json }},
   u:{home:{{ routes.root_url | json }},genesis:"{{ settings.genesis_product.url | default: '/products/genesis' }}",scent:"/pages/the-scent",story:"/pages/our-story",community:"/pages/community",contact:"/pages/contact",cart:{{ routes.cart_url | json }},search:{{ routes.search_url | json }}}
