@@ -642,3 +642,6 @@ footer.foot{background:var(--wine);color:var(--cream);border-radius:28px 28px 0 
 .rev-item blockquote{font:18px/1.5 var(--serif);margin:8px 0 10px}
 .rev-item span{font-size:11px;color:var(--muted)}
 :where(img[height]){height:auto}
+
+.opts[hidden]{display:none!important}
+.actions + .gift{margin:16px 0 10px}
