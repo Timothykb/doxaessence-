@@ -134,17 +134,17 @@ if(hero&&window.gsap){
 const tabs=$$('[data-note]');
 if(tabs.length){
   const layers={
-    light:{n:'01',stage:'TOP NOTES / LIGHT',title:'The warmth\nof light.',notes:['Bergamot','A touch of pink pepper'],copy:'The moment light came into the dark.',glow:'rgba(255,205,130,.38)'},
-    earth:{n:'02',stage:'HEART NOTES / EARTH',title:'The calm\nof earth.',notes:['Green cardamom','Soft cashmere woods','A touch of iris','Gentle incense'],copy:'When water and earth took shape.',glow:'rgba(190,160,235,.25)'},
-    life:{n:'03',stage:'BASE NOTES / LIFE',title:'The promise\nof life.',notes:['Creamy sandalwood','Warm amber','Iso E Super','Soft vanilla'],copy:'Fresh, warm, woody and a little mysterious. Familiar, but never ordinary.',glow:'rgba(255,150,60,.35)'}};
+    light:{n:'01',stage:'TOP NOTES · LIGHT',verse:'“And God said, Let there be light: and there was light.”',ref:'GENESIS 1:3',notes:['Bergamot','Pink pepper'],copy:'Bright and fresh, like the first morning.',glow:'rgba(255,205,130,.38)'},
+    earth:{n:'02',stage:'HEART NOTES · EARTH',verse:'“And God called the dry land Earth … and God saw that it was good.”',ref:'GENESIS 1:10',notes:['Green cardamom','Cashmere woods','Iris','Incense'],copy:'Soft and grounded, like earth after rain.',glow:'rgba(190,160,235,.25)'},
+    life:{n:'03',stage:'BASE NOTES · LIFE',verse:'“And the LORD God … breathed into his nostrils the breath of life.”',ref:'GENESIS 2:7',notes:['Sandalwood','Amber','Iso E Super','Vanilla'],copy:'Warm and lasting, it stays close to your skin.',glow:'rgba(255,150,60,.35)'}};
   const select=(tab,focus)=>{const L=layers[tab.dataset.note];
     tabs.forEach(b=>{const s=b===tab;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;});
     $('#scent-panel').setAttribute('aria-labelledby',tab.id);
-    $('#nNum').textContent=L.n;$('#nStage').textContent=L.stage;$('#nTitle').textContent=L.title;$('#note-copy').textContent=L.copy;
+    $('#nNum').textContent=L.n;$('#nStage').textContent=L.stage;$('#nTitle').textContent=L.verse;$('#nRef').textContent=L.ref;$('#note-copy').textContent=L.copy;
     $('#chips').replaceChildren(...L.notes.map((t,i)=>{const s=document.createElement('span');s.textContent=t;s.style.setProperty('--i',i);return s;}));
-    ['#nTitle','#note-copy','#nStage'].forEach(q=>{const e=$(q);e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade');});
+    ['#nTitle','#nRef','#note-copy','#nStage'].forEach(q=>{const e=$(q);e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade');});
     $('#stage').style.setProperty('--glow',L.glow);if(focus)tab.focus();};
-  let paused=reduce,visible=false;const mb=$('#motion');
+  let paused=true,visible=false;const mb=$('#motion');
   const sync=()=>{mb.setAttribute('aria-pressed',paused);mb.textContent=paused?'Play':'Pause';$('#stage').classList.toggle('motion-paused',paused||!visible);};
   const pause=()=>{paused=true;sync();};
   tabs.forEach((t,i)=>{t.addEventListener('click',()=>{pause();select(t);});
