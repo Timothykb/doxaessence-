@@ -4,8 +4,14 @@
   <div class="foot-news">
     <p class="eyebrow">THE DOXA COMMUNITY</p>
     <p class="foot-news-title">{{ section.settings.news_title }}</p>
-    {%- form 'customer', class: 'nl-form', id: 'newsletter-footer' -%}<input type="hidden" name="contact[tags]" value="newsletter"><label class="sr-only" for="nlEmail">Email address</label><input id="nlEmail" type="email" name="contact[email]" required placeholder="Your email address" autocomplete="email"><button type="submit">SIGN UP</button>
-    {%- if form.posted_successfully? -%}<p class="nl-note" role="status" style="opacity:1">Thank you, welcome to the Doxa community.</p>{%- endif -%}{%- endform -%}
+    {%- form 'customer', class: 'nl-form', id: 'newsletter-footer' -%}
+      {%- if form.posted_successfully? -%}
+        <div class="nl-done" role="status"><span class="nl-done-mark" aria-hidden="true">✓︎</span><p class="nl-done-title">Thank you. You’re part of the beginning.</p><p class="nl-done-text">We’ll write to you when Genesis is ready, with a few stories along the way.</p></div>
+      {%- else -%}
+        <div class="nl-row"><input type="hidden" name="contact[tags]" value="newsletter"><label class="sr-only" for="nlEmail">Email address</label><input id="nlEmail" type="email" name="contact[email]" required placeholder="Your email address" autocomplete="email"><button type="submit">SIGN UP</button></div>
+        {%- if form.errors -%}<p class="nl-error" role="alert">This email is already on our list, or it doesn’t look right. Please check it and try again.</p>{%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
     <p class="nl-note">News, new scents and stories. Unsubscribe any time.</p>
   </div>
   <nav class="foot-nav" aria-label="Footer menu"><a href="{{ settings.genesis_product.url | default: '/products/genesis' }}">The Genesis</a><a href="/pages/the-scent">The Scent</a><a href="/pages/our-story">Our Story</a><a href="/pages/community">Community</a><a href="/pages/contact">Contact</a>{%- for l in linklists['footer'].links -%}<a href="{{ l.url }}">{{ l.title }}</a>{%- endfor -%}</nav>
