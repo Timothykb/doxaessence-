@@ -170,7 +170,7 @@ if(form){
     c.append(el('blockquote',s.body));
     const au=el('div',undefined,'story-author');const av=el('span',[...s.name][0].toUpperCase(),'story-avatar');av.setAttribute('aria-hidden','true');au.append(av,el('span',s.name));
     c.append(au);return c;}
-  function render(){
+  function renderStories(){
     left.replaceChildren();right.replaceChildren();
     const list=stories.filter(s=>filter==='all'||s.kind===filter);
     const n=stories.length;$('#community-count').textContent=n+(n===1?' story':' stories');
@@ -178,14 +178,14 @@ if(form){
       $('#feed-status').textContent=n?'No stories of this kind yet.':'Approved stories will show here soon. Will you be the first?';return;}
     list.forEach((s,i)=>(i%2?right:left).append(storyCard(s)));
     $('#feed-status').textContent='Stories from our community, read and approved by us.';}
-  $$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;$$('[data-filter]').forEach(n=>n.setAttribute('aria-pressed',n===b));render();}));
+  $$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;$$('[data-filter]').forEach(n=>n.setAttribute('aria-pressed',n===b));renderStories();}));
   const kinds=form.querySelectorAll('[name="contact[kind]"]');
   const syncKind=()=>{const review=[...kinds].some(i=>i.checked&&i.value==='review');$('#rating-field').hidden=!review;
     form.querySelectorAll('[name="contact[rating]"]').forEach(i=>{i.required=review;i.disabled=!review;});
     body.placeholder=review?'How does The Genesis feel to you? Tell us about the scent…':'There is a story I want to share…';};
   kinds.forEach(i=>i.addEventListener('change',syncKind));
   body.addEventListener('input',()=>{$('#character-count').textContent=`${body.value.length} / 1,500`;});
-  syncKind();render();
+  syncKind();renderStories();
   if($('#form-status').textContent.trim())$('#share').scrollIntoView({block:'center'});
 }
 
