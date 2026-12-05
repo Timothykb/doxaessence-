@@ -1,0 +1,25 @@
+  <section class="page-intro"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">HOME</a><span>/</span><span>CONTACT</span></nav><p class="eyebrow">CONTACT</p><h1>Let’s talk.<em>We’d love to hear from you.</em></h1></section>
+
+  <section class="contact-grid">
+    {%- form 'contact', class: 'contact-form', id: 'contactForm' -%}
+      {%- if form.posted_successfully? -%}<p class="form-ok" role="status">Thank you! We will get back to you soon.</p>{%- endif -%}
+      {%- if form.errors -%}<p class="form-err" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+      <div class="two"><div><label for="cName">Name</label><input id="cName" name="contact[name]" required autocomplete="name"></div><div><label for="cEmail">Email</label><input id="cEmail" name="contact[email]" type="email" required autocomplete="email"></div></div>
+      <label for="cTopic">Subject</label>
+      <select id="cTopic" name="contact[subject]"><option>The Genesis</option><option>My order</option><option>Working together &amp; press</option><option>Something else</option></select>
+      <label for="cMsg">Message</label>
+      <textarea id="cMsg" name="contact[body]" rows="5" required placeholder="How can we help?"></textarea>
+      <button class="button burgundy" type="submit">SEND MESSAGE <span aria-hidden="true">↗︎</span></button>
+    {%- endform -%}
+  </section>
+
+  <a class="next-page" href="{{ settings.genesis_product.url | default: '/products/genesis' }}"><div><span>CHAPTER ONE</span><b>Discover <em>The Genesis</em></b></div><i aria-hidden="true">→︎</i></a>
+
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "Contact (Doxa)",
+  "settings": []
+}
+{% endschema %}

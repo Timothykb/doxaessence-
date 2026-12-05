@@ -1,0 +1,45 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Doxa Essence",
+    "theme_version": "1.0.0",
+    "theme_author": "Doxa Essence",
+    "theme_documentation_url": "https://shopify.dev/docs/storefronts/themes",
+    "theme_support_url": "https://help.shopify.com"
+  },
+  {
+    "name": "Doxa Essence",
+    "settings": [
+      {
+        "type": "product",
+        "id": "genesis_product",
+        "label": "The Genesis product",
+        "info": "The product used on the home page, in the buy bar and in the bag. Leave empty to use the product with the handle \"genesis\"."
+      },
+      {
+        "type": "product",
+        "id": "giftwrap_product",
+        "label": "Gift card / gift wrap product (optional)",
+        "info": "Added to the bag when someone ticks \"This is a gift\". Leave empty to add the card message to the order for free."
+      },
+      {
+        "type": "text",
+        "id": "announcement",
+        "label": "Announcement bar",
+        "default": "A SCENT YOU LOVE TO WEAR, WITH A STORY YOU CAN SHARE."
+      },
+      {
+        "type": "text",
+        "id": "eta_text",
+        "label": "Delivery line",
+        "info": "For example: \"Pre-order: ships in January.\" Leave empty to show the expected delivery day (2 working days)."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_intro",
+        "label": "Show the logo intro on the home page",
+        "default": true
+      }
+    ]
+  }
+]

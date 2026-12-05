@@ -1,0 +1,37 @@
+  <section class="page-intro"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">HOME</a><span>/</span><span>OUR STORY</span></nav><p class="eyebrow">ABOUT DOXA ESSENCE</p><h1>THE STORY BEHIND<em>doxa essence</em></h1></section>
+
+  <section class="story-read" aria-label="The story behind Doxa Essence">
+    <div class="story-body" data-highlight>{{ section.settings.story }}<p class="story-sign">{{ section.settings.sign_1 }} <em>{{ section.settings.sign_2 }}</em></p></div>
+  </section>
+
+  <section class="verse" aria-label="Genesis 1:1"><p class="eyebrow">IN THE BEGINNING</p><blockquote>“In the beginning, God created<br>the heavens and the earth.”</blockquote><cite>GENESIS 1:1</cite></section>
+
+  <a class="next-page" href="{{ settings.genesis_product.url | default: '/products/genesis' }}"><div><span>THE FIRST CHAPTER</span><b>Meet <em>The Genesis</em></b></div><i aria-hidden="true">→︎</i></a>
+
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "Our story (Doxa)",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "story",
+      "label": "Story",
+      "default": "<p>My name is Timothy, and I am the founder of Doxa Essence.</p><p>It started with two things: a love for perfume, and a problem many Christians know. Talking about your faith is not always easy.</p><p>A scent can open that door. When someone asks, “What are you wearing?”, you can answer: “It’s based on a story from the Bible.” A natural conversation begins.</p><p>Sometimes it stays there. But often the other person gets curious, asks more, and the conversation goes deeper. All because of a scent.</p><p>The idea for Doxa Essence first came to me in early 2025 as a simple thought. Over time, that thought grew into something more. Through God’s guidance, I felt called to take this idea further and bring Doxa Essence to life.</p><p>The name Doxa Essence reflects the heart of our brand. Doxa is the Greek word for glory, and Doxa Essence means the essence of God’s glory. Through our fragrances, we want to share a reflection of His glory and honour the biblical stories that inspire us.</p><p>Every fragrance is inspired by stories and themes from the Bible. We bring together fragrance, faith, and meaning to create more than just perfume. We want to inspire conversations, connect people, and share the beauty and meaning of these stories in a new way.</p><p>Doxa Essence is for everyone who loves fragrance and wants to discover the story and meaning behind each scent.</p>"
+    },
+    {
+      "type": "text",
+      "id": "sign_1",
+      "label": "Last line, first part",
+      "default": "A scent you love to wear,"
+    },
+    {
+      "type": "text",
+      "id": "sign_2",
+      "label": "Last line, second part (italic)",
+      "default": "with a story you can share."
+    }
+  ]
+}
+{% endschema %}

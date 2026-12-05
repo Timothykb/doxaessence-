@@ -1,0 +1,17 @@
+<section class="cart-page"><p class="eyebrow">YOUR BAG</p><h1>Your bag.</h1>
+{%- if cart.item_count > 0 -%}
+<form action="{{ routes.cart_url }}" method="post">
+<table class="cart-table">{%- for item in cart.items -%}<tr><td>{% if item.image %}{{ item.image | image_url: width: 120 | image_tag }}{% endif %}</td><td><b>{{ item.product.title }}</b><br><small>{{ item.variant.title }}</small>{% for p in item.properties %}{% unless p.last == blank %}<br><small>{{ p.first }}: {{ p.last }}</small>{% endunless %}{% endfor %}</td><td><label class="sr-only" for="q{{ forloop.index }}">Quantity</label><input id="q{{ forloop.index }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0"></td><td style="text-align:right">{{ item.final_line_price | money }}</td></tr>{%- endfor -%}</table>
+<div class="cart-total"><span>Subtotal</span><span>{{ cart.total_price | money }}</span></div>
+<p class="eta">Shipping is calculated at checkout.</p>
+<div class="actions" style="margin-top:20px"><button class="button ghost" type="submit" name="update">UPDATE</button><button class="button burgundy" type="submit" name="checkout">CHECKOUT ↗︎</button></div>
+</form>
+{%- else -%}<p>Your bag is empty. Every story starts somewhere.</p><p style="margin-top:20px"><a class="button burgundy" href="{{ settings.genesis_product.url | default: '/products/genesis' }}">SHOP THE GENESIS ↗︎</a></p>{%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}

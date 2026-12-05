@@ -1,0 +1,91 @@
+{%- liquid
+  assign gp = settings.genesis_product
+  if gp == blank
+    assign gp = all_products['genesis']
+  endif
+-%}
+  <section class="hero" id="beginning" aria-labelledby="hero-title">
+    <div class="wall" id="wall">
+      <svg class="leaves" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#3a2a14"></g></svg>
+      <div class="daylight"></div>
+      <div class="slot" id="slot" role="button" tabindex="0" aria-label="Discover The Genesis">
+        <div class="niche" id="niche"><div class="n-back"></div><div class="n-top"></div><div class="n-left"></div><div class="n-right"></div><div class="n-floor"></div><div class="n-lamp"></div><div class="n-ao"></div><div class="n-sun"></div>
+          <div class="product"><img class="cast" width="480" height="1091" src="{{ 'bottle.webp' | asset_url }}" alt=""><span class="caustic"></span><span class="contact"></span><img class="glass" width="480" height="1091" src="{{ 'bottle.webp' | asset_url }}" alt="The Genesis, eau de parfum 50 ml"></div>
+        </div>
+        <div class="shelf"></div>
+        <div class="slot-tag"><em>The Genesis</em>DISCOVER</div>
+      </div>
+    </div>
+    <div class="hero-grain"></div>
+    <div class="hero-copy" id="heroCopy">
+      <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      <h1 id="hero-title">{{ section.settings.title }}</h1>
+      <p class="hero-tagline">{{ section.settings.tagline }}</p>
+      <div class="actions"><button class="button burgundy" data-open>DISCOVER THE FIRST CHAPTER <span aria-hidden="true">↗︎</span></button></div>
+    </div>
+    <div class="hero-bottom" id="heroBottom"><span>A STORY YOU CAN WEAR.</span><span class="hint"><i></i>CLICK THE BOTTLE</span></div>
+    <div class="detail" id="detail" aria-live="polite">
+      <p class="eyebrow d-in">DOXA ESSENCE · EAU DE PARFUM</p>
+      <h2><span class="split"><span>The Genesis</span></span></h2>
+      <p class="lead d-in">In the beginning God created the heaven and the earth. A scent that starts with light, moves into earth and ends with life.</p>
+      <div class="notes">
+        <div class="note d-in"><span>TOP — LIGHT</span><p>Bergamot · A touch of pink pepper</p></div>
+        <div class="note d-in"><span>HEART — EARTH</span><p>Green cardamom · Soft cashmere woods · A touch of iris · Gentle incense</p></div>
+        <div class="note d-in"><span>BASE — LIFE</span><p>Creamy sandalwood · Warm amber · Iso E Super · Soft vanilla</p></div>
+      </div>
+      <div class="price d-in"><span>50 ML · INCL. VAT</span><b>{{ gp.price | money }}</b></div>
+      <div class="actions d-in"><button class="button burgundy" data-add>ADD TO BAG <span aria-hidden="true">↗︎</span></button><a class="button ghost" href="{{ settings.genesis_product.url | default: '/products/genesis' }}">LEARN MORE</a></div>
+    </div>
+    <button class="back" id="back">←︎ BACK</button>
+    <span class="layers-tag" id="layersTag">LIGHT · EARTH · LIFE</span>
+  </section>
+
+  <section class="launch-intro"><p class="eyebrow">MEET THE FIRST CHAPTER</p><h2>{{ section.settings.launch_title }}</h2><p>{{ section.settings.launch_text }}</p><a class="button burgundy" href="{{ settings.genesis_product.url | default: '/products/genesis' }}">SHOP THE GENESIS <span aria-hidden="true">↗︎</span></a></section>
+
+  <section class="chapter-collection" aria-labelledby="collection-title"><div class="collection-heading"><h2 id="collection-title">ONE SCENT.<br>A WHOLE STORY.</h2><span>THE GENESIS</span></div><div class="chapter-cards">
+    <a class="chapter-card product-card" href="{{ settings.genesis_product.url | default: '/products/genesis' }}"><div class="card-visual"><span class="card-badge">CHAPTER ONE</span><img width="480" height="1091" src="{{ 'bottle.webp' | asset_url }}" alt="The Genesis bottle"></div><div class="card-info"><h3>THE GENESIS</h3><span>SEE THE PERFUME ↗︎</span></div></a>
+    <a class="chapter-card notes-card" href="/pages/the-scent"><div class="card-visual"><span class="card-badge">THE SCENT</span><div class="note-art" aria-hidden="true">LIGHT.<br>EARTH.<br>LIFE.</div><span class="card-bottom">BERGAMOT · CARDAMOM · SANDALWOOD</span></div><div class="card-info"><h3>HOW IT SMELLS</h3><span>EXPLORE THE SCENT ↗︎</span></div></a>
+    <a class="chapter-card story-card" href="/pages/our-story"><div class="card-visual"><span class="card-badge">OUR STORY</span><div class="story-art" aria-hidden="true">Can a story<br><em>have a scent?</em></div><span class="card-bottom">DOXA ESSENCE</span></div><div class="card-info"><h3>WHO WE ARE</h3><span>READ OUR STORY ↗︎</span></div></a>
+  </div></section>
+
+  <section class="community-invite"><p class="eyebrow">THE DOXA COMMUNITY</p><h2>Your story.<em>Our next chapter.</em></h2><p>Tell us how The Genesis feels to you.</p><a class="button burgundy" href="/pages/community">JOIN THE COMMUNITY ↗︎</a></section>
+
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "Home (Doxa)",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small line above the title",
+      "default": "DOXA ESSENCE · CHAPTER 01"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "THE GENESIS."
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Line under the title",
+      "default": "The beginning of everything."
+    },
+    {
+      "type": "text",
+      "id": "launch_title",
+      "label": "Launch title",
+      "default": "THE GENESIS IS HERE."
+    },
+    {
+      "type": "text",
+      "id": "launch_text",
+      "label": "Launch text",
+      "default": "Light. Earth. Life. A story you can wear."
+    }
+  ]
+}
+{% endschema %}

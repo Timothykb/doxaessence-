@@ -1,0 +1,10 @@
+<section class="plain-page search-page"><h1>Search</h1><form action="{{ routes.search_url }}" method="get" role="search"><label class="sr-only" for="sq">Search</label><input id="sq" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Try Genesis, iris or sandalwood"><button class="button burgundy">SEARCH</button></form>
+{%- if search.performed -%}{%- if search.results_count == 0 -%}<p>Nothing found. Try Genesis, iris or sandalwood.</p>{%- else -%}<div class="product-grid">{%- for r in search.results -%}<a href="{{ r.url }}"><b>{{ r.title }}</b>{% if r.price %}<span>{{ r.price | money }}</span>{% endif %}</a>{%- endfor -%}</div>{%- endif -%}{%- endif -%}</section>
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "Search",
+  "settings": []
+}
+{% endschema %}

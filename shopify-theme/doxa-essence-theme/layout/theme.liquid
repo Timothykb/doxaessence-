@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ page_title }}{% unless page_title contains shop.name %} — {{ shop.name }}{% endunless %}</title>
+{%- if page_description %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta name="theme-color" content="#590000">
+{{ 'doxa.css' | asset_url | stylesheet_tag }}
+{%- if template.name == 'index' and settings.show_intro -%}
+<script>(function(){var seen=false;try{seen=!!sessionStorage.getItem('doxa-intro-seen')}catch(e){}if(seen||!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches||window.Shopify&&Shopify.designMode)return;document.documentElement.classList.add('doxa-intro-pending')})();</script>
+<script>window.DOXA_INTRO_BASE={{ 'doxa-intro.js' | asset_url | split: 'doxa-intro.js' | first | json }};</script>
+{{ 'doxa-intro.css' | asset_url | stylesheet_tag }}
+<script defer src="{{ 'doxa-intro.js' | asset_url }}"></script>
+{%- endif -%}
+{%- liquid
+  assign gp = settings.genesis_product
+  if gp == blank
+    assign gp = all_products['genesis']
+  endif
+-%}
+{%- liquid
+  assign v_full = gp.variants.first
+  assign v_sample = nil
+  for v in gp.variants
+    if v.title contains 'ample'
+      assign v_sample = v
+    elsif v_full.title contains 'ample'
+      assign v_full = v
+    endif
+  endfor
+  assign wrap = settings.giftwrap_product
+-%}
+<script>window.DOXA={
+  currency:{{ cart.currency.iso_code | json }},
+  locale:{{ request.locale.iso_code | json }},
+  bottle:{{ 'bottle.webp' | asset_url | json }},
+  full:{% if v_full and v_full.id %}{id:{{ v_full.id }},price:{{ v_full.price }},title:{{ gp.title | json }}}{% else %}null{% endif %},
+  sample:{% if v_sample and v_sample.id %}{id:{{ v_sample.id }},price:{{ v_sample.price }},title:{{ v_sample.title | json }}}{% else %}null{% endif %},
+  wrap:{% if wrap and wrap.selected_or_first_available_variant %}{id:{{ wrap.selected_or_first_available_variant.id }},price:{{ wrap.price }}}{% else %}null{% endif %},
+  eta:{{ settings.eta_text | json }},
+  u:{home:{{ routes.root_url | json }},genesis:"{{ settings.genesis_product.url | default: '/products/genesis' }}",scent:"/pages/the-scent",story:"/pages/our-story",community:"/pages/community",contact:"/pages/contact",cart:{{ routes.cart_url | json }},search:{{ routes.search_url | json }}}
+};</script>
+{{ content_for_header }}
+</head>
+<body class="template-{{ template.name }}">
+<a class="sr-only" href="#main">Skip to content</a>
+{% section 'doxa-header' %}
+<main id="main">
+{{ content_for_layout }}
+</main>
+{% section 'doxa-footer' %}
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Bag" aria-hidden="true">
+  <div class="d-head"><h3>Your bag</h3><button id="dClose" aria-label="Close bag">×</button></div>
+  <div class="d-items" id="items"></div>
+  <div class="d-foot"><p class="eta" data-eta></p><div class="sum total"><span>Subtotal</span><span id="tot"></span></div><div class="sum"><span>Shipping</span><span>At checkout</span></div>
+    <a class="button burgundy" id="checkout" href="/checkout">CHECKOUT ↗︎</a><p class="d-note">Pay safely with iDEAL, Apple Pay or card.</p></div>
+</aside>
+<dialog class="modal" id="notes-dialog" aria-labelledby="notes-title"><button class="close" aria-label="Close">×</button><p class="eyebrow">THE GENESIS</p><h2 id="notes-title">The scent.</h2>
+  <div class="note-row"><span>01 / TOP NOTES — LIGHT</span><p>Bergamot · A touch of pink pepper</p></div>
+  <div class="note-row"><span>02 / HEART NOTES — EARTH</span><p>Green cardamom · Soft cashmere woods · A touch of iris · Gentle incense</p></div>
+  <div class="note-row"><span>03 / BASE NOTES — LIFE</span><p>Creamy sandalwood · Warm amber · Iso E Super · Soft vanilla</p></div>
+  <p class="modal-summary">A scent that starts with light, moves into earth and ends with life. Fresh, warm, woody and a little mysterious. Familiar, but never ordinary.</p></dialog>
+<dialog class="modal" id="search-dialog" aria-labelledby="search-title"><button class="close" aria-label="Close">×</button><p class="eyebrow">EXPLORE DOXA ESSENCE</p><h2 id="search-title">Find your story.</h2><label for="search">Search for a chapter, story or note</label><input id="search" type="search" placeholder="Try Genesis, iris or sandalwood" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+{%- if template.name == 'index' -%}<script defer src="{{ 'gsap.min.js' | asset_url }}"></script>{%- endif -%}
+<script defer src="{{ 'doxa.js' | asset_url }}"></script>
+</body>
+</html>

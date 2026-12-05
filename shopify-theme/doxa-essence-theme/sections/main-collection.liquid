@@ -1,0 +1,9 @@
+<section class="plain-page" style="max-width:1200px"><h1>{{ collection.title }}</h1><div class="product-grid">{%- for p in collection.products -%}<a href="{{ p.url }}">{% if p.featured_image %}{{ p.featured_image | image_url: width: 600 | image_tag }}{% else %}<img width="480" height="1091" src="{{ 'bottle.webp' | asset_url }}" alt="">{% endif %}<b>{{ p.title }}</b><span>{{ p.price | money }}</span></a>{%- endfor -%}</div></section>
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,28 @@
+  <nav class="crumbs crumbs-top" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">HOME</a><span>/</span><span>THE SCENT</span></nav>
+
+  <section class="scent" id="scent">
+    <div class="scent-heading"><div><p class="eyebrow">THE SCENT</p><h2>FROM LIGHT.<br>THROUGH EARTH.<br>TO LIFE.</h2></div><p>A scent that starts with light,<br>moves into earth and ends with life.</p></div>
+    <div class="scent-tabs" role="tablist" aria-label="Explore the scent layers">
+      <button id="tab-light" role="tab" aria-selected="true" aria-controls="scent-panel" data-note="light"><span>01</span>TOP</button>
+      <button id="tab-earth" role="tab" aria-selected="false" aria-controls="scent-panel" tabindex="-1" data-note="earth"><span>02</span>HEART</button>
+      <button id="tab-life" role="tab" aria-selected="false" aria-controls="scent-panel" tabindex="-1" data-note="life"><span>03</span>BASE</button>
+    </div>
+    <div class="scent-stage" id="stage">
+      <div class="bottle-scene"><div class="orbit"></div><div class="orbit two"></div><img width="480" height="1091" src="{{ 'bottle.webp' | asset_url }}" alt="The Genesis bottle"><span class="bottle-caption">LIGHT · EARTH · LIFE</span></div>
+      <div id="scent-panel" role="tabpanel" aria-labelledby="tab-light" tabindex="0"><span class="scent-number" id="nNum">01</span><p class="eyebrow" id="nStage">TOP NOTES / LIGHT</p><h3 id="nTitle"></h3><div class="chips" id="chips"></div><p id="note-copy"></p></div>
+    </div>
+    <div class="scent-controls"><span>CHOOSE A LAYER ABOVE</span><button id="motion" aria-pressed="false">Pause</button></div>
+    <p class="scent-summary">Fresh, warm, woody and a little mysterious.<br><em>Familiar, but never ordinary.</em></p>
+    <button class="text-link all-notes" id="allNotes">SEE ALL NOTES <span aria-hidden="true">↗︎</span></button>
+  </section>
+
+  <a class="next-page" href="{{ settings.genesis_product.url | default: '/products/genesis' }}"><div><span>READY TO WEAR IT?</span><b>Shop <em>The Genesis</em></b></div><i aria-hidden="true">→︎</i></a>
+
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "The scent (Doxa)",
+  "settings": []
+}
+{% endschema %}

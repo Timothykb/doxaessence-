@@ -1,0 +1,98 @@
+  <section class="page-intro"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">HOME</a><span>/</span><span>{{ product.title | upcase }}</span></nav><p class="eyebrow">{{ section.settings.eyebrow }}</p><h1>{{ product.title | upcase }}.<em>{{ section.settings.subtitle }}</em></h1></section>
+
+  <section class="genesis" id="genesis">
+    <div class="genesis-image">{% if section.settings.use_product_image and product.featured_image %}{{ product.featured_image | image_url: width: 1400 | image_tag: alt: product.title }}{% else %}<img width="480" height="1091" src="{{ 'bottle.webp' | asset_url }}" alt="{{ product.title | escape }}, eau de parfum by Doxa Essence, 50 ml">{% endif %}<div class="film-caption"><span>THE GENESIS</span><span>EAU DE PARFUM · 50 ML</span></div><p class="film-quote">A STORY<br><em>YOU CAN WEAR.</em></p></div>
+    <div class="genesis-copy"><p class="eyebrow">THE FIRST CHAPTER</p><h2>THE BEGINNING<br><em>OF EVERYTHING.</em></h2><p class="chapter-kicker">THE GENESIS</p>
+      <div class="prose">{% if product.description != blank %}{{ product.description }}{% else %}<p>The first chapter of Doxa Essence: the moment light came into the dark, the earth took shape and life began.</p>{% endif %}</div>
+      <div class="buy-box" id="buy">
+        {%- if product.variants.size > 1 -%}<div class="opts" role="radiogroup" aria-label="Choose your size">
+          {%- for v in product.variants -%}<button type="button" class="opt" role="radio" aria-checked="{% if forloop.first %}true{% else %}false{% endif %}" data-opt="{{ v.id }}" data-price-cents="{{ v.price }}"{% unless v.available %} disabled{% endunless %}><b>{{ v.title }}</b><span>{% if v.title contains 'ample' %}Try it first{% else %}Eau de parfum{% endif %}{% unless v.available %} · sold out{% endunless %}</span><em>{{ v.price | money }}</em></button>{%- endfor -%}
+        </div>{%- else -%}<div class="opts" hidden><button type="button" class="opt" aria-checked="true" data-opt="{{ product.selected_or_first_available_variant.id }}" data-price-cents="{{ product.selected_or_first_available_variant.price }}"></button></div>{%- endif %}
+        <label class="gift"><input type="checkbox" id="giftOn"><span><b>This is a gift</b> — add a handwritten card</span></label>
+        <div class="gift-msg" id="giftBox" hidden><label for="giftMsg" class="sr-only">Message on the card</label><textarea id="giftMsg" maxlength="200" rows="3" placeholder="Your message on the card (max. 200 characters)"></textarea><small id="giftCount">0 / 200</small></div>
+        <div class="actions"><button class="button burgundy" id="addSelected"{% unless product.available %} disabled{% endunless %}>{% if product.available %}{{ section.settings.button }} · <span id="selPrice">{{ product.selected_or_first_available_variant.price | money }}</span>{% else %}SOLD OUT{% endif %}</button><a class="button ghost" href="/pages/the-scent">THE SCENT ↗︎</a></div>
+        <p class="eta" data-eta></p>
+        <noscript><form method="post" action="{{ routes.cart_add_url }}"><input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}"><button class="button burgundy">ADD TO BAG</button></form></noscript>
+        <div class="acc">
+          <details><summary>Delivery</summary><p>Sent in our burgundy gift box. In the Netherlands it arrives in 1–3 working days.</p></details>
+          <details><summary>Returns</summary><p>Not for you? You can return an unopened bottle within 14 days.</p></details>
+          <details><summary>Not sure about the scent?</summary><p>Start with the 2 ml sample. Try The Genesis on your own skin first.</p></details>
+          <details><summary>How to wear it</summary><p>Spray on your neck and wrists from about 15 cm. Don’t rub it in.</p></details>
+          <details><summary>Questions?</summary><p>Send us a message through our <a href="/pages/contact">contact page</a>.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="profile" aria-labelledby="profile-title">
+    <div class="profile-card">
+      <p class="eyebrow">SCENT PROFILE</p><h2 id="profile-title">How <em>The Genesis</em> smells.</h2>
+      <div class="scale"><span>Fresh</span><div class="track"><i style="--v:62%"></i></div><span>Warm</span></div>
+      <div class="scale"><span>Light</span><div class="track"><i style="--v:55%"></i></div><span>Strong</span></div>
+      <div class="scale"><span>Day</span><div class="track"><i style="--v:58%"></i></div><span>Night</span></div>
+      <div class="scale"><span>Soft</span><div class="track"><i style="--v:48%"></i></div><span>Bold</span></div>
+      <p class="profile-note">Fresh, warm, woody and a little mysterious. <em>Familiar, but never ordinary.</em></p>
+    </div>
+    <div class="moments">
+      <p class="eyebrow">WEAR IT FOR…</p>
+      <div class="moment"><b>A new beginning</b><span>A first day at work, a new city, a new chapter.</span></div>
+      <div class="moment"><b>A special evening</b><span>A dinner, a talk you will remember.</span></div>
+      <div class="moment"><b>A quiet Sunday</b><span>Sunlight through the window, time for yourself.</span></div>
+    </div>
+  </section>
+
+  <section class="notes-strip" aria-label="The three layers">
+    <a href="/pages/the-scent"><span>01 · TOP NOTES</span><div><b>LIGHT.</b><p>Bergamot · A touch of pink pepper</p></div><span>EXPLORE ↗︎</span></a>
+    <a href="/pages/the-scent"><span>02 · HEART NOTES</span><div><b>EARTH.</b><p>Green cardamom · Soft cashmere woods · A touch of iris · Gentle incense</p></div><span>EXPLORE ↗︎</span></a>
+    <a href="/pages/the-scent"><span>03 · BASE NOTES</span><div><b>LIFE.</b><p>Creamy sandalwood · Warm amber · Iso E Super · Soft vanilla</p></div><span>EXPLORE ↗︎</span></a>
+  </section>
+
+  <section class="reviews" aria-labelledby="rev-title">
+    <div><p class="eyebrow">REVIEWS</p><h2 id="rev-title">What people <em>say.</em></h2></div>
+    {%- assign has_rev = false -%}
+    {%- for s in shop.metaobjects.community_story.values -%}{%- if s.kind.value == 'review' -%}{%- assign has_rev = true -%}{%- endif -%}{%- endfor -%}
+    {%- if has_rev -%}
+    <div class="rev-list">{%- for s in shop.metaobjects.community_story.values -%}{%- if s.kind.value == 'review' -%}<div class="rev-item">{%- if s.rating.value -%}<div class="story-stars" aria-label="{{ s.rating.value }} out of 5 stars">{% for i in (1..5) %}{% if i <= s.rating.value %}★︎{% else %}☆︎{% endif %}{% endfor %}</div>{%- endif -%}<blockquote>{{ s.body.value | escape }}</blockquote><span>{{ s.name.value | escape }}</span></div>{%- endif -%}{%- endfor -%}</div>
+    {%- else -%}
+    <div class="rev-empty"><span class="rev-stars" aria-hidden="true">☆︎☆︎☆︎☆︎☆︎</span><p>No reviews yet. Reviews from our community will show here once they are approved.</p><a class="button ghost" href="/pages/community#share">SHARE YOUR REVIEW ↗︎</a></div>
+    {%- endif -%}
+  </section>
+
+  <a class="next-page" href="/pages/the-scent"><div><span>EXPLORE THE LAYERS</span><b>The <em>scent</em></b></div><i aria-hidden="true">→︎</i></a>
+
+  <div class="buybar" id="buybar" aria-hidden="true"><img width="480" height="1091" src="{{ 'bottle.webp' | asset_url }}" alt=""><div><b>{{ product.title }}</b><span>{{ product.variants.first.price | money }} · {{ product.variants.first.title }}</span></div><button class="button burgundy" data-add="{{ product.variants.first.id }}">ADD TO BAG</button></div>
+
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "Product (Doxa)",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small line above the title",
+      "default": "CHAPTER ONE"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Line under the title",
+      "default": "The beginning of everything."
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button text",
+      "default": "ADD TO BAG"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_product_image",
+      "label": "Use the first product photo instead of the bottle",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

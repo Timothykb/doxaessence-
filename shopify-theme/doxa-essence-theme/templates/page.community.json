@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "doxa-community",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

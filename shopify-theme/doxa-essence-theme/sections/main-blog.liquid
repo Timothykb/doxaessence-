@@ -1,0 +1,9 @@
+<section class="plain-page"><h1>{{ blog.title }}</h1>{%- for a in blog.articles -%}<p><a class="text-link" href="{{ a.url }}">{{ a.title }}</a></p>{%- endfor -%}</section>
+<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+
+{% schema %}
+{
+  "name": "Blog",
+  "settings": []
+}
+{% endschema %}
