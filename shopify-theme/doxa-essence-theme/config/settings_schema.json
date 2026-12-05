@@ -11,6 +11,19 @@
     "name": "Doxa Essence",
     "settings": [
       {
+        "type": "checkbox",
+        "id": "orders_closed",
+        "label": "Coming soon: ordering is closed",
+        "info": "Hides the Add to bag buttons and the bag. Untick when you are ready to sell.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "closed_text",
+        "label": "Coming soon line",
+        "default": "Genesis is almost here. Leave your email and be the first to know when you can order."
+      },
+      {
         "type": "product",
         "id": "genesis_product",
         "label": "The Genesis product",

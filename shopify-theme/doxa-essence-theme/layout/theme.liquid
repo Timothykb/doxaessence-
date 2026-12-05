@@ -43,7 +43,7 @@
 };</script>
 {{ content_for_header }}
 </head>
-<body class="template-{{ template.name }}">
+<body class="template-{{ template.name }}{% if settings.orders_closed %} orders-closed{% endif %}">{% if settings.orders_closed %}<script>document.addEventListener("click",function(e){if(e.target.closest("[data-add],#addSelected,#bagBtn,.buybar button")){e.preventDefault();e.stopImmediatePropagation();location.hash="newsletter-footer";}},true);</script>{% endif %}
 <a class="sr-only" href="#main">Skip to content</a>
 {% section 'doxa-header' %}
 <main id="main">
