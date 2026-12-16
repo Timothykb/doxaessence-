@@ -1,5 +1,5 @@
 {%- if settings.popup_enabled -%}
-<div class="nlpop" id="nlpop" hidden data-delay="{{ settings.popup_delay | default: 8 }}">
+<div class="nlpop" id="nlpop" hidden data-delay="{{ settings.popup_delay | default: 0 }}">
   <div class="nlpop-scrim" data-nlpop-close></div>
   <div class="nlpop-card" role="dialog" aria-modal="true" aria-labelledby="nlpop-title">
     <button type="button" class="nlpop-close" aria-label="Close" data-nlpop-close>×</button>
@@ -63,9 +63,9 @@
   if(window.Shopify&&Shopify.designMode)return;
   var s=get();if(s.joined)return;
   if(s.closed&&Date.now()-s.closed<DAYS*864e5)return;
-  var delay=(parseInt(pop.getAttribute('data-delay'),10)||8)*1000;
+  var d=parseInt(pop.getAttribute('data-delay'),10);var delay=Math.max(isNaN(d)?0:d*1000,500);
   function onScroll(){var h=document.documentElement;if(h.scrollTop/(h.scrollHeight-h.clientHeight)>0.5)ready()}
-  function ready(){var c=document.documentElement.classList;if(c.contains('doxa-intro-pending')||c.contains('doxa-intro-active')){setTimeout(ready,1000);return}open()}
+  function ready(){var c=document.documentElement.classList;if(c.contains('doxa-intro-pending')||c.contains('doxa-intro-active')){setTimeout(ready,300);return}open()}
   timer=setTimeout(ready,delay);
   window.addEventListener('scroll',onScroll,{passive:true});
 })();

@@ -87,11 +87,12 @@
         "type": "range",
         "id": "popup_delay",
         "label": "Show after",
-        "min": 3,
+        "min": 0,
         "max": 30,
         "step": 1,
         "unit": "s",
-        "default": 8
+        "default": 0,
+        "info": "0 = straight away (after the opening animation)."
       }
     ]
   }
