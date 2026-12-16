@@ -135,8 +135,8 @@ const tabs=$$('[data-note]');
 if(tabs.length){
   const layers={
     light:{n:'01',stage:'TOP NOTES · LIGHT',verse:'“And God said, Let there be light: and there was light.”',ref:'GENESIS 1:3',notes:['Bergamot','Pink pepper'],copy:'Bright and fresh, like the first morning.',glow:'rgba(255,205,130,.38)'},
-    earth:{n:'02',stage:'HEART NOTES · EARTH',verse:'“And God called the dry land Earth … and God saw that it was good.”',ref:'GENESIS 1:10',notes:['Green cardamom','Cashmere woods','Iris','Incense'],copy:'Soft and grounded, like earth after rain.',glow:'rgba(190,160,235,.25)'},
-    life:{n:'03',stage:'BASE NOTES · LIFE',verse:'“And the LORD God … breathed into his nostrils the breath of life.”',ref:'GENESIS 2:7',notes:['Sandalwood','Amber','Iso E Super','Vanilla'],copy:'Warm and lasting, it stays close to your skin.',glow:'rgba(255,150,60,.35)'}};
+    earth:{n:'02',stage:'HEART NOTES · EARTH',verse:'“And God called the dry land Earth … and God saw that it was good.”',ref:'GENESIS 1:10',notes:['Green cardamom','Cashmere woods','Iris','Incense'],copy:'Soft and grounded, like earth after rain.',glow:'rgba(255,205,130,.38)'},
+    life:{n:'03',stage:'BASE NOTES · LIFE',verse:'“And the LORD God … breathed into his nostrils the breath of life.”',ref:'GENESIS 2:7',notes:['Sandalwood','Amber','Iso E Super','Vanilla'],copy:'Warm and lasting, it stays close to your skin.',glow:'rgba(255,205,130,.38)'}};
   const select=(tab,focus)=>{const L=layers[tab.dataset.note];
     tabs.forEach(b=>{const s=b===tab;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;});
     $('#scent-panel').setAttribute('aria-labelledby',tab.id);
