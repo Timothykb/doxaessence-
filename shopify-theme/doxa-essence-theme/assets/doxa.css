@@ -845,3 +845,13 @@ footer.foot{background:var(--wine);color:var(--cream);border-radius:28px 28px 0 
   .nlpop-close{background:rgba(89,0,0,.55)}
   .nlpop-row input{background:transparent;border-color:rgba(245,241,232,.35)}
 }
+/* Newsletter pop-up: text and button in site ivory */
+.nlpop-card,.nlpop-body,.nlpop-body h2,.nlpop-text,.nlpop-done p,.nlpop-small,.nlpop-later,.nlpop-later:hover,.nlpop-close,.nlpop-row input{color:var(--paper)}
+.nlpop-body .eyebrow{opacity:1}
+.nlpop-row{border-color:rgba(255,252,246,.55)}
+.nlpop-row:focus-within{border-color:var(--paper)}
+.nlpop-row input::placeholder{color:rgba(255,252,246,.7)}
+.nlpop .button.light{background:var(--paper);color:var(--wine)}
+.nlpop .button.light:hover{background:#fff}
+.nlpop-mark{background:var(--paper)}
+@media (max-width:700px){.nlpop-row input{border-color:rgba(255,252,246,.55)}}
