@@ -678,3 +678,6 @@ footer.foot{background:var(--wine);color:var(--cream);border-radius:28px 28px 0 
 .foot-legal{white-space:nowrap}
 .foot-links a{color:inherit;text-decoration:none}
 .foot-links a:hover{text-decoration:underline}
+.plain-page .rte h2,.plain-page .rte h3{margin:36px 0 10px}
+.plain-page .rte > :first-child{margin-top:0}
+.plain-page .rte ul,.plain-page .rte ol{margin-bottom:14px}
