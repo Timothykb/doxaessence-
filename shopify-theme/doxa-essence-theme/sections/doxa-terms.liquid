@@ -1,9 +1,10 @@
 {%- assign email = section.settings.contact_email -%}
+<div class="terms-progress" aria-hidden="true"><i></i></div>
 <section class="terms" aria-labelledby="terms-title">
   <header class="terms-hero">
     <p class="eyebrow">TERMS &amp; CONDITIONS</p>
     <h1 id="terms-title">The fine print, <em>made clear.</em></h1>
-    <p class="terms-intro">These are the terms for buying from Doxa Essence. Every article starts with a short summary in plain words, followed by the full text. The full text is what counts.</p>
+    <p class="terms-intro">These are the terms for buying from Doxa Essence. We wrote them the way we like to talk: clear and honest. Every article starts with a summary in plain words, followed by the full text. The full text is what counts.</p>
     <p class="terms-meta">Last updated {{ section.settings.updated }} · About 8 minutes to read</p>
   </header>
 
@@ -12,30 +13,32 @@
     <figcaption>JAMES 5:12</figcaption>
   </figure>
 
-  <div class="terms-short" aria-labelledby="short-title">
-    <h2 id="short-title" class="eyebrow">THE SHORT VERSION</h2>
-    <ul>
-      <li><b>We are Doxa Essence</b><span>A Dutch perfume house from Zoetermeer. KvK 42192028.</span></li>
-      <li><b>Prices are all-in</b><span>In euros, including 21% VAT. You see the shipping costs before you pay.</span></li>
-      <li><b>Sent with PostNL</b><span>In the Netherlands in 1–3 working days, with track and trace.</span></li>
-      <li><b>14 days to change your mind</b><span>Return an unopened bottle in its original box.</span></li>
-      <li><b>Your rights stay yours</b><span>You always keep your legal rights as a consumer.</span></li>
-      <li><b>Your data stays safe</b><span>We only use it to handle your order, and for our newsletter if you sign up.</span></li>
-    </ul>
+  <div class="terms-route" aria-labelledby="short-title">
+    <h2 id="short-title" class="eyebrow">THE SHORT VERSION · FROM ORDER TO YOUR SKIN</h2>
+    <ol>
+      <li><span class="route-dot">I</span><b>You order</b><span>You see the full price, including VAT and shipping, before you pay. You get a confirmation by email.</span></li>
+      <li><span class="route-dot">II</span><b>We pack it</b><span>Within 1–2 working days, in our burgundy gift box.</span></li>
+      <li><span class="route-dot">III</span><b>PostNL delivers</b><span>In the Netherlands in 1–3 working days, with track and trace.</span></li>
+      <li><span class="route-dot">IV</span><b>14 days to decide</b><span>Changed your mind? Return the bottle unopened, in its original box.</span></li>
+      <li><span class="route-dot">V</span><b>Yours to wear</b><span>Your legal rights as a consumer always stay yours. Your data stays safe with us.</span></li>
+    </ol>
   </div>
 
   <div class="terms-layout">
     <nav class="terms-toc" aria-label="Articles">
       <p class="eyebrow">CONTENTS</p>
-      <ol>
+      <ol class="toc-list">
+        <li class="toc-part">LIGHT · Before you order</li>
         <li><a href="#t1">Who we are</a></li>
         <li><a href="#t2">When these terms apply</a></li>
         <li><a href="#t3">Our products</a></li>
         <li><a href="#t4">Your order</a></li>
         <li><a href="#t5">Prices and payment</a></li>
+        <li class="toc-part">EARTH · On its way to you</li>
         <li><a href="#t6">Delivery</a></li>
         <li><a href="#t7">Your right to withdraw</a></li>
         <li><a href="#t8">Warranty and complaints</a></li>
+        <li class="toc-part">LIFE · Living with your perfume</li>
         <li><a href="#t9">Using your perfume</a></li>
         <li><a href="#t10">Liability</a></li>
         <li><a href="#t11">Our brand and content</a></li>
@@ -46,6 +49,7 @@
     </nav>
 
     <div class="terms-articles">
+      <div class="term-part"><span class="eyebrow">PART ONE</span><p class="term-part-name">Light.</p><p class="term-part-sub"><em>Before you order</em></p></div>
       <article class="term" id="t1">
         <div class="term-head"><span class="term-no">01</span><h2>Who we are</h2></div>
         <p class="term-plain"><span>In plain words</span>This is who you buy from, and how to reach us.</p>
@@ -112,6 +116,7 @@
         </div>
       </article>
 
+      <div class="term-part"><span class="eyebrow">PART TWO</span><p class="term-part-name">Earth.</p><p class="term-part-sub"><em>On its way to you</em></p></div>
       <article class="term" id="t6">
         <div class="term-head"><span class="term-no">06</span><h2>Delivery</h2></div>
         <p class="term-plain"><span>In plain words</span>We ship with PostNL in our burgundy gift box. You can follow your package.</p>
@@ -164,6 +169,7 @@
         </div>
       </article>
 
+      <div class="term-part"><span class="eyebrow">PART THREE</span><p class="term-part-name">Life.</p><p class="term-part-sub"><em>Living with your perfume</em></p></div>
       <article class="term" id="t9">
         <div class="term-head"><span class="term-no">09</span><h2>Using your perfume</h2></div>
         <p class="term-plain"><span>In plain words</span>A few simple rules, so you can enjoy your perfume safely.</p>
@@ -241,10 +247,26 @@
   <aside class="terms-end">
     <p class="eyebrow">STILL A QUESTION?</p>
     <p class="terms-end-title">We are happy to <em>explain.</em></p>
+    <p class="terms-sign"><em>Thank you for reading the fine print. It means you care about the details, and so do we.</em><span>Timothy, founder of Doxa Essence</span></p>
     <a class="button light" href="/pages/contact">SEND US A MESSAGE</a>
     <p class="terms-end-small">Doxa Essence · Florens van Brederodestraat 8, 2722 ZV Zoetermeer · KvK 42192028 · VAT NL004641482B76</p>
   </aside>
 </section>
+<script>
+(function(){
+  var bar=document.querySelector('.terms-progress i'),body=document.querySelector('.terms-articles');
+  var links=[].slice.call(document.querySelectorAll('.terms-toc a'));
+  function onScroll(){
+    if(!body)return;var r=body.getBoundingClientRect(),h=r.height-window.innerHeight*.5;
+    var p=Math.min(1,Math.max(0,(-r.top+window.innerHeight*.3)/h));if(bar)bar.style.transform='scaleX('+p+')';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-40% 0px -55% 0px'});
+    document.querySelectorAll('.term').forEach(function(t){io.observe(t)});
+  }
+})();
+</script>
 <div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
 
 {% schema %}
