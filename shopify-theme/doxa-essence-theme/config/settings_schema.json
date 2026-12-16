@@ -52,6 +52,39 @@
         "id": "show_intro",
         "label": "Show the logo intro on the home page",
         "default": true
+      },
+      {
+        "type": "header",
+        "content": "Newsletter pop-up"
+      },
+      {
+        "type": "checkbox",
+        "id": "popup_enabled",
+        "label": "Show the newsletter pop-up",
+        "info": "Shown once to new visitors. After closing, it comes back after 14 days. People who signed up never see it again.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "popup_title",
+        "label": "Pop-up title",
+        "default": "Be part of the beginning."
+      },
+      {
+        "type": "textarea",
+        "id": "popup_text",
+        "label": "Pop-up text",
+        "default": "Genesis is almost here. Sign up and be the first to know when you can order, with a few stories along the way."
+      },
+      {
+        "type": "range",
+        "id": "popup_delay",
+        "label": "Show after",
+        "min": 3,
+        "max": 30,
+        "step": 1,
+        "unit": "s",
+        "default": 8
       }
     ]
   }

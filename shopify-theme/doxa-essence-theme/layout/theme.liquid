@@ -63,6 +63,7 @@
   <div class="note-row"><span>03 / BASE NOTES — LIFE</span><p>Creamy sandalwood · Warm amber · Iso E Super · Soft vanilla</p></div>
   <p class="modal-summary">A scent that starts with light, moves into earth and ends with life. Fresh, warm, woody and a little mysterious. Familiar, but never ordinary.</p></dialog>
 <dialog class="modal" id="search-dialog" aria-labelledby="search-title"><button class="close" aria-label="Close">×</button><p class="eyebrow">EXPLORE DOXA ESSENCE</p><h2 id="search-title">Find your story.</h2><label for="search">Search for a chapter, story or note</label><input id="search" type="search" placeholder="Try Genesis, iris or sandalwood" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+{% render 'doxa-popup' %}
 <div class="toast" id="toast" role="status"></div>
 {%- if template.name == 'index' -%}<script defer src="{{ 'gsap.min.js' | asset_url }}"></script>{%- endif -%}
 <script defer src="{{ 'doxa.js' | asset_url }}"></script>
