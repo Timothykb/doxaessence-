@@ -858,3 +858,10 @@ footer.foot{background:var(--wine);color:var(--cream);border-radius:28px 28px 0 
 
 /* Prices hidden (pre-launch) */
 .prices-hidden .sum.total,.prices-hidden .d-drawer .lp,.prices-hidden .item .lp{display:none!important}
+
+/* Terms checkbox before checkout */
+.terms-ok{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;margin:0 0 14px;cursor:pointer;text-align:left}
+.terms-ok input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--wine);flex:none;cursor:pointer}
+.terms-ok a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.terms-err{color:var(--wine);font-size:12.5px;line-height:1.5;margin:-6px 0 12px}
+.cart-page .terms-ok{margin-top:20px}

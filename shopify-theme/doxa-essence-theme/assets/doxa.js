@@ -217,3 +217,12 @@ if(board&&!reduce&&matchMedia('(pointer:fine)').matches){
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeBag();closeDetail();mnav.classList.remove('on');}});
 })();
 
+
+/* Terms & Conditions: customer must tick the box before checkout */
+(function(){var p=null;
+document.addEventListener('change',function(e){var c=e.target.closest('.terms-ok input');if(!c)return;var box=c.closest('.d-foot,.cart-page');var er=box&&box.querySelector('.terms-err');if(er&&c.checked)er.hidden=true;
+p=fetch('/cart/update.js',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({attributes:{'Terms accepted':c.checked?new Date().toISOString():''}})}).catch(function(){});});
+document.addEventListener('click',function(e){var b=e.target.closest('#checkout,button[name="checkout"]');if(!b)return;var box=b.closest('.d-foot,.cart-page');var c=box&&box.querySelector('.terms-ok input');if(!c)return;
+if(!c.checked){e.preventDefault();e.stopImmediatePropagation();var er=box.querySelector('.terms-err');if(er)er.hidden=false;c.focus();return;}
+if(p){e.preventDefault();e.stopImmediatePropagation();var q=p;p=null;q.then(function(){b.click();});}},true);
+window.addEventListener('pageshow',function(){document.querySelectorAll('.terms-ok input').forEach(function(c){c.checked=false;});});})();
