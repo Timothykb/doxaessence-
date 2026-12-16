@@ -4,8 +4,7 @@
   <div class="nlpop-card" role="dialog" aria-modal="true" aria-labelledby="nlpop-title">
     <button type="button" class="nlpop-close" aria-label="Close" data-nlpop-close>×</button>
     <div class="nlpop-art" aria-hidden="true">
-      <img src="{{ 'genesis-bottle-label.webp' | file_url }}" alt="" width="400" height="600" loading="lazy">
-      <span>LIGHT · EARTH · LIFE</span>
+      <img src="{{ 'doxa-coming-soon.webp' | file_url }}" alt="" width="900" height="1343" loading="lazy">
     </div>
     <div class="nlpop-body">
       <p class="eyebrow">THE DOXA COMMUNITY</p>
@@ -15,7 +14,7 @@
             <span class="nlpop-mark" aria-hidden="true">✓︎</span>
             <h2 id="nlpop-title">Thank you. <em>You’re part of the beginning.</em></h2>
             <p>We’ll write to you when Genesis is ready, with a few stories along the way.</p>
-            <button type="button" class="button burgundy" data-nlpop-close>CONTINUE</button>
+            <button type="button" class="button light" data-nlpop-close>CONTINUE</button>
           </div>
         {%- else -%}
           <h2 id="nlpop-title">{{ settings.popup_title }}</h2>
@@ -24,7 +23,7 @@
           <label class="sr-only" for="nlpopEmail">Email address</label>
           <div class="nlpop-row">
             <input id="nlpopEmail" type="email" name="contact[email]" required placeholder="Your email address" autocomplete="email">
-            <button type="submit" class="button burgundy">SIGN UP</button>
+            <button type="submit" class="button light">SIGN UP</button>
           </div>
           {%- if form.errors -%}<p class="nlpop-error" role="alert">This email is already on our list, or it doesn’t look right. Please check it and try again.</p>{%- endif -%}
           <p class="nlpop-small">News, new scents and stories. No spam, unsubscribe any time.</p>
