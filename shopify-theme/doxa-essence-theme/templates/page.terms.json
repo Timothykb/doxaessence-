@@ -2,7 +2,9 @@
   "sections": {
     "main": {
       "type": "doxa-terms",
-      "settings": {}
+      "settings": {
+        "contact_email": "info@doxaessence.com"
+      }
     }
   },
   "order": [
