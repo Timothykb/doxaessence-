@@ -35,15 +35,15 @@
   currency:{{ cart.currency.iso_code | json }},
   locale:{{ request.locale.iso_code | json }},
   bottle:{{ 'bottle.webp' | asset_url | json }},
-  full:{% if v_full and v_full.id %}{id:{{ v_full.id }},price:{{ v_full.price }},title:{{ gp.title | json }}}{% else %}null{% endif %},
+  full:{% if v_full and v_full.id %}{id:{{ v_full.id }},price:{% if settings.hide_prices %}0{% else %}{{ v_full.price }}{% endif %},title:{{ gp.title | json }}}{% else %}null{% endif %},
   sample:null,
-  wrap:{% if wrap and wrap.selected_or_first_available_variant %}{id:{{ wrap.selected_or_first_available_variant.id }},price:{{ wrap.price }}}{% else %}null{% endif %},
+  wrap:{% if wrap and wrap.selected_or_first_available_variant %}{id:{{ wrap.selected_or_first_available_variant.id }},price:{% if settings.hide_prices %}0{% else %}{{ wrap.price }}{% endif %}}{% else %}null{% endif %},
   eta:{{ settings.eta_text | json }},
   u:{home:{{ routes.root_url | json }},genesis:"{{ settings.genesis_product.url | default: '/products/genesis' }}",scent:"/pages/the-scent",story:"/pages/our-story",community:"/pages/community",contact:"/pages/contact",cart:{{ routes.cart_url | json }},search:{{ routes.search_url | json }}}
 };</script>
 {{ content_for_header }}
 </head>
-<body class="template-{{ template.name }}{% if settings.orders_closed %} orders-closed{% endif %}">{% if settings.orders_closed %}<script>document.addEventListener("click",function(e){if(e.target.closest("[data-add],#addSelected,#bagBtn,.buybar button")){e.preventDefault();e.stopImmediatePropagation();location.hash="newsletter-footer";}},true);</script>{% endif %}
+<body class="template-{{ template.name }}{% if settings.orders_closed %} orders-closed{% endif %}{% if settings.hide_prices %} prices-hidden{% endif %}">{% if settings.orders_closed %}<script>document.addEventListener("click",function(e){if(e.target.closest("[data-add],#addSelected,#bagBtn,.buybar button")){e.preventDefault();e.stopImmediatePropagation();location.hash="newsletter-footer";}},true);</script>{% endif %}
 <a class="sr-only" href="#main">Skip to content</a>
 {% section 'doxa-header' %}
 <main id="main">

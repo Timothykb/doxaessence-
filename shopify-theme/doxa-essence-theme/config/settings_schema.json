@@ -18,6 +18,13 @@
         "default": true
       },
       {
+        "type": "checkbox",
+        "id": "hide_prices",
+        "label": "Hide prices on the website",
+        "info": "Hides every price in the shop until you are ready to show it.",
+        "default": true
+      },
+      {
         "type": "text",
         "id": "closed_text",
         "label": "Coming soon line",

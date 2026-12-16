@@ -855,3 +855,6 @@ footer.foot{background:var(--wine);color:var(--cream);border-radius:28px 28px 0 
 .nlpop .button.light:hover{background:#fff}
 .nlpop-mark{background:var(--paper)}
 @media (max-width:700px){.nlpop-row input{border-color:rgba(255,252,246,.55)}}
+
+/* Prices hidden (pre-launch) */
+.prices-hidden .sum.total,.prices-hidden .d-drawer .lp,.prices-hidden .item .lp{display:none!important}
