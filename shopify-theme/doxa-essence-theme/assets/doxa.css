@@ -674,3 +674,7 @@ footer.foot{background:var(--wine);color:var(--cream);border-radius:28px 28px 0 
 .nl-done-title{font:italic 400 20px/1.3 var(--serif)}
 .nl-done-text{font-size:12px;line-height:1.6;opacity:.7;max-width:340px}
 .foot-news:has(.nl-done) > .nl-note{display:none}
+
+.foot-legal{white-space:nowrap}
+.foot-links a{color:inherit;text-decoration:none}
+.foot-links a:hover{text-decoration:underline}
