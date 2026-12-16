@@ -34,7 +34,7 @@
         <div class="note d-in"><span>BASE — LIFE</span><p>Creamy sandalwood · Warm amber · Iso E Super · Soft vanilla</p></div>
       </div>
       {% if settings.hide_prices %}<div class="price d-in"><span>50 ML · EAU DE PARFUM</span><b>Coming soon</b></div>{% else %}<div class="price d-in"><span>50 ML · INCL. VAT</span><b>{{ gp.price | money }}</b></div>{% endif %}
-      <div class="actions d-in"><a class="button burgundy soon-btn" href="#newsletter-footer">COMING SOON · NOTIFY ME</a><button class="button burgundy" data-add>ADD TO BAG <span aria-hidden="true">↗︎</span></button><a class="button ghost" href="{{ settings.genesis_product.url | default: '/products/genesis' }}">LEARN MORE</a></div>
+      <div class="actions d-in"><a class="button burgundy soon-btn" href="#newsletter-footer">COMING SOON · NOTIFY ME</a><button class="button burgundy" data-add>{% if settings.preorder %}PRE-ORDER{% else %}ADD TO BAG{% endif %} <span aria-hidden="true">↗︎</span></button><a class="button ghost" href="{{ settings.genesis_product.url | default: '/products/genesis' }}">LEARN MORE</a></div>
     </div>
     <button class="back" id="back">←︎ BACK</button>
     <span class="layers-tag" id="layersTag">LIGHT · EARTH · LIFE</span>

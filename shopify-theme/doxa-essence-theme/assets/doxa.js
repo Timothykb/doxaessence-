@@ -55,7 +55,7 @@ function addItems(items,label){return api('/cart/add.js',{items}).then(()=>loadC
   .catch(err=>toast((err&&err.description)||'This could not be added. Please try again.'));}
 const variantFor=k=>k==='sample'?X.sample:k==='full'||!k?X.full:{id:+k,title:''};
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-add]');if(a){e.preventDefault();const v=variantFor(a.dataset.add);if(!v){toast('Set the Genesis product in the theme settings first.');return;}addItems([{id:v.id,quantity:1}],a.dataset.add==='sample'?'The sample':'The Genesis');return;}
+  const a=e.target.closest('[data-add]');if(a){e.preventDefault();const v=variantFor(a.dataset.add);if(!v){toast('Set the Genesis product in the theme settings first.');return;}addItems([{id:v.id,quantity:1,properties:X.preorder?{'Pre-order':X.preorder}:{}}],a.dataset.add==='sample'?'The sample':'The Genesis');return;}
   const q=e.target.closest('[data-line]');if(q){api('/cart/change.js',{line:+q.dataset.line,quantity:Math.max(0,+q.dataset.qty)}).then(c=>{cart=c;render();});}
 });
 $('#bagBtn').addEventListener('click',e=>{e.preventDefault();openBag();});$('#dClose').addEventListener('click',closeBag);scrim.addEventListener('click',closeBag);
@@ -71,8 +71,8 @@ if(addSel){let opt=$('.opt[aria-checked="true"]');
   gOn.addEventListener('change',()=>{gBox.hidden=!gOn.checked;if(gOn.checked)gMsg.focus();});
   gMsg.addEventListener('input',()=>{$('#giftCount').textContent=`${gMsg.value.length} / 200`;});
   addSel.addEventListener('click',()=>{if(!opt)return;const items=[];const msg=gMsg.value.trim()||'(card without a message)';
-    if(gOn.checked&&X.wrap){items.push({id:+opt.dataset.opt,quantity:1});items.push({id:X.wrap.id,quantity:1,properties:{'Card message':msg}});}
-    else items.push({id:+opt.dataset.opt,quantity:1,properties:gOn.checked?{'Gift card message':msg}:{}});
+    if(gOn.checked&&X.wrap){items.push({id:+opt.dataset.opt,quantity:1,properties:X.preorder?{'Pre-order':X.preorder}:{}});items.push({id:X.wrap.id,quantity:1,properties:{'Card message':msg}});}
+    else items.push({id:+opt.dataset.opt,quantity:1,properties:Object.assign(X.preorder?{'Pre-order':X.preorder}:{},gOn.checked?{'Gift card message':msg}:{})});
     addItems(items,'The Genesis');});
   sync();}
 const bb=$('#buybar');

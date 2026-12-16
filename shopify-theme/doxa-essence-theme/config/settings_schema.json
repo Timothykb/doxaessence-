@@ -15,14 +15,27 @@
         "id": "orders_closed",
         "label": "Coming soon: ordering is closed",
         "info": "Hides the Add to bag buttons and the bag. Untick when you are ready to sell.",
-        "default": true
+        "default": false
       },
       {
         "type": "checkbox",
         "id": "hide_prices",
         "label": "Hide prices on the website",
         "info": "Hides every price in the shop until you are ready to show it.",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "preorder",
+        "label": "Pre-order mode",
+        "info": "Buttons say PRE-ORDER and every order gets the delivery line below.",
         "default": true
+      },
+      {
+        "type": "text",
+        "id": "preorder_text",
+        "label": "Pre-order delivery line",
+        "default": "Expected to ship January–February 2027"
       },
       {
         "type": "text",
