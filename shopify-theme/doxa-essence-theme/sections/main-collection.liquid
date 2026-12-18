@@ -1,4 +1,4 @@
-<section class="plain-page" style="max-width:1200px"><h1>{{ collection.title }}</h1><div class="product-grid">{%- for p in collection.products -%}<a href="{{ p.url }}">{% if p.featured_image %}{{ p.featured_image | image_url: width: 600 | image_tag }}{% else %}<img width="480" height="1091" src="{{ 'genesis-bottle-label-v3.png' | file_url }}" alt="">{% endif %}<b>{{ p.title }}</b>{% unless settings.hide_prices %}<span>{{ p.price | money }}</span>{% endunless %}</a>{%- endfor -%}</div></section>
+<section class="plain-page" style="max-width:1200px"><h1>{{ collection.title }}</h1><div class="product-grid">{%- for p in collection.products -%}<a href="{{ p.url }}">{% if p.featured_image %}{{ p.featured_image | image_url: width: 600 | image_tag }}{% else %}<img width="480" height="1091" src="{{ 'genesis-bottle-label-v4.png' | file_url }}" alt="">{% endif %}<b>{{ p.title }}</b>{% unless settings.hide_prices %}<span>{{ p.price | money }}</span>{% endunless %}</a>{%- endfor -%}</div></section>
 <div class="divider"><span>GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
 
 {% schema %}

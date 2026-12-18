@@ -34,7 +34,7 @@
 <script>window.DOXA={
   currency:{{ cart.currency.iso_code | json }},
   locale:{{ request.locale.iso_code | json }},
-  bottle:{{ 'genesis-bottle-label-v3.png' | file_url | json }},
+  bottle:{{ 'genesis-bottle-label-v4.png' | file_url | json }},
   full:{% if v_full and v_full.id %}{id:{{ v_full.id }},price:{% if settings.hide_prices %}0{% else %}{{ v_full.price }}{% endif %},title:{{ gp.title | json }}}{% else %}null{% endif %},
   sample:null,
   wrap:{% if wrap and wrap.selected_or_first_available_variant %}{id:{{ wrap.selected_or_first_available_variant.id }},price:{% if settings.hide_prices %}0{% else %}{{ wrap.price }}{% endif %}}{% else %}null{% endif %},
