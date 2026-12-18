@@ -41,7 +41,7 @@
         "type": "text",
         "id": "closed_text",
         "label": "Coming soon line",
-        "default": "Genesis is almost here. Leave your email and be the first to know when you can order."
+        "default": "Pre-order for Genesis is now open. Leave your email for news on shipping and our next chapters."
       },
       {
         "type": "product",
@@ -94,7 +94,7 @@
         "type": "textarea",
         "id": "popup_text",
         "label": "Pop-up text",
-        "default": "Genesis is almost here. Sign up and be the first to know when you can order, with a few stories along the way."
+        "default": "Pre-order for Genesis is now open. Sign up for shipping news and a few stories along the way."
       },
       {
         "type": "range",

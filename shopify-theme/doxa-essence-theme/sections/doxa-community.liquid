@@ -2,7 +2,7 @@
   <div class="community-toolbar"><div class="story-filters" role="group" aria-label="Filter stories"><button type="button" data-filter="all" aria-pressed="true">All stories</button><button type="button" data-filter="testimony" aria-pressed="false">Testimonies</button><button type="button" data-filter="review" aria-pressed="false">Reviews</button></div><p id="community-count" role="status">0 stories</p></div>
   <section class="story-board" aria-label="Stories from the community">
     <div id="stories-left" class="story-column"></div>
-    <div class="share-card" id="share"><span class="share-mark" aria-hidden="true">✦</span><p class="eyebrow">YOUR STORY BELONGS HERE</p><h2>What is your story?</h2><p class="share-intro">Tell us what moves you. Or tell us how The Genesis feels to you.</p>
+    <div class="share-card" id="share"><span class="share-mark" aria-hidden="true">✦</span><p class="eyebrow">YOUR STORY BELONGS HERE</p><h2>What is your story?</h2><p class="share-intro">Tell us what moves you. Or tell us how Genesis feels to you.</p>
       {%- form 'contact', id: 'story-form' -%}<input type="hidden" name="contact[subject]" value="Community story">
         <fieldset class="type-choice"><legend>I want to share a</legend><label><input type="radio" name="contact[kind]" value="testimony" checked> Testimony</label><label><input type="radio" name="contact[kind]" value="review"> Review</label></fieldset>
         <label for="story-body" class="field-label">Your story</label><textarea id="story-body" name="contact[body]" rows="5" minlength="20" maxlength="1500" required placeholder="There is a story I want to share…"></textarea><div class="textarea-meta"><span>20–1,500 characters</span><span id="character-count">0 / 1,500</span></div>
@@ -18,7 +18,7 @@
   <div class="community-bottom"><p id="feed-status" role="status">Approved stories will show here soon. Will you be the first?</p><p><em>Thank you for being part of the beginning.</em></p></div>
 
 <script type="application/json" id="stories-data">[{%- for s in shop.metaobjects.community_story.values -%}{"name":{{ s.name.value | json }},"kind":{{ s.kind.value | default: 'testimony' | json }},"body":{{ s.body.value | json }},"rating":{{ s.rating.value | default: 0 | json }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]</script>
-<div class="divider"><span>THE GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
+<div class="divider"><span>GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
 
 {% schema %}
 {

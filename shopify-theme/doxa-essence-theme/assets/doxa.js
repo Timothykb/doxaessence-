@@ -22,7 +22,7 @@ function openDialog(d){dialogs.forEach(x=>x.open&&x.close());d.showModal();}
 dialogs.forEach(d=>{d.querySelector('.close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close();});});
 const search=$('#search'),results=$('#search-results');
 const X0=window.DOXA||{u:{}};const entries=[
-  {title:'The Genesis',desc:'The beginning of everything.',href:X0.u.genesis,kw:'genesis chapter beginning perfume scent shop buy bottle eau de parfum gift'},
+  {title:'Genesis',desc:'The beginning of everything.',href:X0.u.genesis,kw:'genesis chapter beginning perfume scent shop buy bottle eau de parfum gift'},
   {title:'The Scent',desc:'Light. Earth. Life.',href:X0.u.scent,kw:'scent notes light earth life bergamot pink pepper cardamom iris incense cashmere sandalwood amber vanilla iso e super'},
   {title:'Our Story',desc:'The story behind Doxa Essence.',href:X0.u.story,kw:'about doxa essence story greek glory god bible faith meaning'},
   {title:'Community',desc:'One scent. Many stories.',href:X0.u.community,kw:'community stories review testimony share'},
@@ -45,8 +45,8 @@ function render(){if(!cart)return;
   $('#bagCount').textContent=cart.item_count;
   const hasSample=X.sample&&cart.items.some(i=>i.variant_id===X.sample.id);
   $('#items').innerHTML=cart.items.length?cart.items.map((it,i)=>`<div class="item"><div class="th${X.sample&&it.variant_id===X.sample.id?' small':''}"><img src="${esc(it.image||X.bottle)}" alt=""></div><div><b>${esc(it.product_title)}</b><small>${esc(it.variant_title||'')}</small>${Object.entries(it.properties||{}).filter(p=>p[1]&&p[0][0]!=='_').map(p=>`<small class="props">${esc(p[0])}: “${esc(p[1])}”</small>`).join('')}<span class="q"><button data-line="${i+1}" data-qty="${it.quantity-1}" aria-label="Less">−</button><output>${it.quantity}</output><button data-line="${i+1}" data-qty="${it.quantity+1}" aria-label="More">+</button></span></div><span class="lp">${money(it.final_line_price)}</span></div>`).join('')
-      +(X.sample&&!hasSample?`<div class="upsell"><div><b>Add a 2 ml sample</b><span>Take The Genesis with you · ${money(X.sample.price)}</span></div><button data-add="sample">ADD</button></div>`:'')
-    :`<div class="empty"><em>Your bag is empty.</em>Every story starts somewhere.<br><br><a class="text-link" href="${X.u.genesis}">SHOP THE GENESIS ↗︎</a></div>`;
+      +(X.sample&&!hasSample?`<div class="upsell"><div><b>Add a 2 ml sample</b><span>Take Genesis with you · ${money(X.sample.price)}</span></div><button data-add="sample">ADD</button></div>`:'')
+    :`<div class="empty"><em>Your bag is empty.</em>Every story starts somewhere.<br><br><a class="text-link" href="${X.u.genesis}">SHOP GENESIS ↗︎</a></div>`;
   $('#tot').textContent=money(cart.total_price);$('#checkout').style.opacity=cart.item_count?1:.4;$('#checkout').setAttribute('aria-disabled',!cart.item_count);$('.d-foot .eta').hidden=!cart.item_count;}
 const drawer=$('#drawer'),scrim=$('#scrim');
 const openBag=()=>{drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');setTimeout(()=>$('#dClose').focus(),60);};
@@ -55,14 +55,14 @@ function addItems(items,label){return api('/cart/add.js',{items}).then(()=>loadC
   .catch(err=>toast((err&&err.description)||'This could not be added. Please try again.'));}
 const variantFor=k=>k==='sample'?X.sample:k==='full'||!k?X.full:{id:+k,title:''};
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-add]');if(a){e.preventDefault();const v=variantFor(a.dataset.add);if(!v){toast('Set the Genesis product in the theme settings first.');return;}addItems([{id:v.id,quantity:1,properties:X.preorder?{'Pre-order':X.preorder}:{}}],a.dataset.add==='sample'?'The sample':'The Genesis');return;}
+  const a=e.target.closest('[data-add]');if(a){e.preventDefault();const v=variantFor(a.dataset.add);if(!v){toast('Set the Genesis product in the theme settings first.');return;}addItems([{id:v.id,quantity:1,properties:X.preorder?{'Pre-order':X.preorder}:{}}],a.dataset.add==='sample'?'The sample':'Genesis');return;}
   const q=e.target.closest('[data-line]');if(q){api('/cart/change.js',{line:+q.dataset.line,quantity:Math.max(0,+q.dataset.qty)}).then(c=>{cart=c;render();});}
 });
 $('#bagBtn').addEventListener('click',e=>{e.preventDefault();openBag();});$('#dClose').addEventListener('click',closeBag);scrim.addEventListener('click',closeBag);
 $('#checkout').addEventListener('click',e=>{if(!cart||!cart.item_count)e.preventDefault();});
 loadCart();
 
-/* The Genesis: size + gift card + buy bar */
+/* Genesis: size + gift card + buy bar */
 const addSel=$('#addSelected');
 if(addSel){let opt=$('.opt[aria-checked="true"]');
   const sync=()=>{$$('.opt').forEach(o=>o.setAttribute('aria-checked',o===opt));const sp=$('#selPrice');if(sp&&opt)sp.textContent=money(+opt.dataset.priceCents);};
@@ -73,7 +73,7 @@ if(addSel){let opt=$('.opt[aria-checked="true"]');
   addSel.addEventListener('click',()=>{if(!opt)return;const items=[];const msg=gMsg.value.trim()||'(card without a message)';
     if(gOn.checked&&X.wrap){items.push({id:+opt.dataset.opt,quantity:1,properties:X.preorder?{'Pre-order':X.preorder}:{}});items.push({id:X.wrap.id,quantity:1,properties:{'Card message':msg}});}
     else items.push({id:+opt.dataset.opt,quantity:1,properties:Object.assign(X.preorder?{'Pre-order':X.preorder}:{},gOn.checked?{'Gift card message':msg}:{})});
-    addItems(items,'The Genesis');});
+    addItems(items,'Genesis');});
   sync();}
 const bb=$('#buybar');
 if(bb){let past=false,buyOn=false;
@@ -159,13 +159,13 @@ if(tabs.length){
 const form=$('#story-form');
 if(form){
   const left=$('#stories-left'),right=$('#stories-right'),body=$('#story-body');
-  const prompts=[['A scent. A memory.','What memory comes back when you wear The Genesis?'],['Your first impression.','From the first spray to the scent on your skin. How does The Genesis feel to you?'],['What moves you?','A moment of hope, faith or change. Share the story you want to tell.'],['A story that stays.','Sometimes it starts with one question: what are you wearing? What is your answer?']];
+  const prompts=[['A scent. A memory.','What memory comes back when you wear Genesis?'],['Your first impression.','From the first spray to the scent on your skin. How does Genesis feel to you?'],['What moves you?','A moment of hope, faith or change. Share the story you want to tell.'],['A story that stays.','Sometimes it starts with one question: what are you wearing? What is your answer?']];
   let filter='all',stories=[];
   try{stories=JSON.parse($('#stories-data').textContent||'[]').filter(s=>s&&s.body&&s.name);}catch(e){}
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   function promptCard(t,d){const c=el('article',undefined,'story-card-community prompt-card');c.append(el('span','WRITING IDEA','story-category'),el('h3',t),el('p',d));const a=el('a','SHARE YOUR STORY ↗︎');a.href='#share';c.append(a);return c;}
   function storyCard(s){const c=el('article',undefined,'story-card-community');
-    c.append(el('span',s.kind==='review'?'REVIEW / THE GENESIS':'TESTIMONY / OUR STORIES','story-category'));
+    c.append(el('span',s.kind==='review'?'REVIEW / GENESIS':'TESTIMONY / OUR STORIES','story-category'));
     if(s.kind==='review'&&s.rating){const st=el('p','★︎'.repeat(s.rating)+'☆︎'.repeat(5-s.rating),'story-stars');st.setAttribute('aria-label',s.rating+' out of 5 stars');c.append(st);}
     c.append(el('blockquote',s.body));
     const au=el('div',undefined,'story-author');const av=el('span',[...s.name][0].toUpperCase(),'story-avatar');av.setAttribute('aria-hidden','true');au.append(av,el('span',s.name));
@@ -182,7 +182,7 @@ if(form){
   const kinds=form.querySelectorAll('[name="contact[kind]"]');
   const syncKind=()=>{const review=[...kinds].some(i=>i.checked&&i.value==='review');$('#rating-field').hidden=!review;
     form.querySelectorAll('[name="contact[rating]"]').forEach(i=>{i.required=review;i.disabled=!review;});
-    body.placeholder=review?'How does The Genesis feel to you? Tell us about the scent…':'There is a story I want to share…';};
+    body.placeholder=review?'How does Genesis feel to you? Tell us about the scent…':'There is a story I want to share…';};
   kinds.forEach(i=>i.addEventListener('change',syncKind));
   body.addEventListener('input',()=>{$('#character-count').textContent=`${body.value.length} / 1,500`;});
   syncKind();renderStories();
