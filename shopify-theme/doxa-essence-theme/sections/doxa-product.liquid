@@ -1,7 +1,7 @@
   <section class="page-intro"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">HOME</a><span>/</span><span>{{ product.title | upcase }}</span></nav><p class="eyebrow">{{ section.settings.eyebrow }}</p><h1>{{ product.title | upcase }}.<em>{{ section.settings.subtitle }}</em></h1></section>
 
   <section class="genesis" id="genesis">
-    <div class="genesis-image">{% if section.settings.use_product_image and product.featured_image %}{{ product.featured_image | image_url: width: 1400 | image_tag: alt: product.title }}{% else %}<img width="480" height="1091" src="{{ 'genesis-bottle-label-v4.png' | file_url }}" alt="{{ product.title | escape }}, eau de parfum by Doxa Essence, 50 ml">{% endif %}<div class="film-caption"><span>GENESIS</span><span>EAU DE PARFUM · 50 ML</span></div><p class="film-quote">A STORY<br><em>YOU CAN WEAR.</em></p></div>
+    <div class="genesis-image">{% if section.settings.use_product_image and product.featured_image %}{{ product.featured_image | image_url: width: 1400 | image_tag: alt: product.title }}{% else %}<img width="480" height="1091" src="{{ 'genesis-bottle-label-v5.png' | file_url }}" alt="{{ product.title | escape }}, eau de parfum by Doxa Essence, 50 ml">{% endif %}<div class="film-caption"><span>GENESIS</span><span>EAU DE PARFUM · 50 ML</span></div><p class="film-quote">A STORY<br><em>YOU CAN WEAR.</em></p></div>
     <div class="genesis-copy"><p class="eyebrow">THE FIRST CHAPTER</p><h2>THE BEGINNING<br><em>OF EVERYTHING.</em></h2><p class="chapter-kicker">GENESIS</p>
       <div class="prose">{% if product.description != blank %}{{ product.description }}{% else %}<p>The first chapter of Doxa Essence: the moment light came into the dark, the earth took shape and life began.</p>{% endif %}</div>
       <div class="buy-box" id="buy">
@@ -61,7 +61,7 @@
 
   <a class="next-page" href="/pages/the-scent"><div><span>EXPLORE THE LAYERS</span><b>The <em>scent</em></b></div><i aria-hidden="true">→︎</i></a>
 
-  <div class="buybar" id="buybar" aria-hidden="true"><img width="480" height="1091" src="{{ 'genesis-bottle-label-v4.png' | file_url }}" alt=""><div><b>{{ product.title }}</b>{% unless settings.hide_prices %}<span>{{ product.variants.first.price | money }}{% unless product.has_only_default_variant %} · {{ product.variants.first.title }}{% endunless %}</span>{% endunless %}</div><button class="button burgundy" data-add="{{ product.variants.first.id }}">{% if settings.preorder %}PRE-ORDER{% else %}ADD TO BAG{% endif %}</button></div>
+  <div class="buybar" id="buybar" aria-hidden="true"><img width="480" height="1091" src="{{ 'genesis-bottle-label-v5.png' | file_url }}" alt=""><div><b>{{ product.title }}</b>{% unless settings.hide_prices %}<span>{{ product.variants.first.price | money }}{% unless product.has_only_default_variant %} · {{ product.variants.first.title }}{% endunless %}</span>{% endunless %}</div><button class="button burgundy" data-add="{{ product.variants.first.id }}">{% if settings.preorder %}PRE-ORDER{% else %}ADD TO BAG{% endif %}</button></div>
 
 <div class="divider"><span>GENESIS</span><span>THE BEGINNING IS ONLY THE BEGINNING.</span><a href="#main">BACK TO THE TOP ↑︎</a></div>
 
