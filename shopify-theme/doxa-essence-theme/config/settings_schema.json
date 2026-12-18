@@ -29,7 +29,7 @@
         "id": "preorder",
         "label": "Pre-order mode",
         "info": "Buttons say PRE-ORDER and every order gets the delivery line below.",
-        "default": false
+        "default": true
       },
       {
         "type": "text",
