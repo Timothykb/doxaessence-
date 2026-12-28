@@ -12,9 +12,9 @@ WINE, CREAM = "#590000", "#F5F1E8"
 
 TEXT = {
  "nl": dict(to="Beste", head="Bedankt voor je bestelling.",
-   body="Dat je voor Doxa kiest, betekent veel voor me.<br>Ik heb je bestelling zelf ingepakt.<br><br>Ik ben benieuwd wat je van de geur vindt.<br>Laat het me gerust weten.", sign="Groet,"),
+   body="Dat je voor Doxa Essence kiest,<br>betekent veel voor me.<br>Ik heb je bestelling zelf ingepakt.<br><br>Ik ben benieuwd wat je van de geur vindt.<br>Laat het me gerust weten.", sign="Groet,"),
  "en": dict(to="Dear", head="Thank you for your order.",
-   body="It means a lot to me that you chose Doxa.<br>I packed your order myself.<br><br>I’d like to hear what you think of the scent.<br>Feel free to let me know.", sign="Regards,"),
+   body="It means a lot to me<br>that you chose Doxa Essence.<br>I packed your order myself.<br><br>I’d like to hear what you think of the scent.<br>Feel free to let me know.", sign="Regards,"),
 }
 
 def logo(color):
@@ -27,6 +27,12 @@ def logo(color):
     rgba.putalpha(Image.fromarray((a*255).astype("uint8")))
     buf = io.BytesIO(); rgba.save(buf, "PNG")
     return f'<img class="logo" src="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}">'
+
+# Druppelkruis, nagetekend van het aangeleverde beeld; oorsprong = midden van de drie bovenste druppels
+DROP = "M0-96C24-159.6 84-209.9 84-281.2C84-311.7 66.6-363 0-363C-66.6-363-84-311.7-84-281.2C-84-209.9-24-159.6 0-96Z"
+def symbol():
+    parts = "".join(f'<path transform="{t}" d="{DROP}"/>' for t in ("", "rotate(90)", "rotate(-90)", "translate(0 160) rotate(180)"))
+    return f'<svg class="symbol" viewBox="-363 -373 746 906" fill="{WINE}">{parts}</svg>'
 
 f = lambda n: base64.b64encode((HERE/n).read_bytes()).decode()
 CSS = f"""
@@ -42,13 +48,14 @@ body{{font-family:B;-webkit-print-color-adjust:exact}}
 .line i{{flex:1;border-bottom:.25mm solid {WINE};margin-bottom:.8mm}}
 .to{{top:24mm}}.back h2{{font:400 16.5pt/1.3 B;top:42mm;white-space:nowrap}}
 .back p{{font:10.5pt/1.65 B;top:54mm;white-space:nowrap}}.sign{{top:111mm}}
-.back .logo{{width:27mm;top:129mm}}
+.brand{{top:125mm;display:flex;align-items:center;gap:5mm;font:14pt/1 B;letter-spacing:.16em;white-space:nowrap}}
+.symbol{{height:17.4mm;display:block;overflow:visible}}
 """
 def html(t):
     return f"""<!doctype html><meta charset=utf-8><style>{CSS}</style>
 <section class="p front">{logo(CREAM)}</section>
 <section class="p back"><div class="line to">{t['to']}<i></i></div>
-<h2>{t['head']}</h2><p>{t['body']}</p><div class="line sign">{t['sign']}<i></i></div>{logo(WINE)}</section>"""
+<h2>{t['head']}</h2><p>{t['body']}</p><div class="line sign">{t['sign']}<i></i></div><div class="brand">{symbol()}<span>DOXA ESSENCE</span></div></section>"""
 
 for k, t in TEXT.items():
     (WORK/f"{k}.html").write_text(html(t))
