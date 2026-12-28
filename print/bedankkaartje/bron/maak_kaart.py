@@ -1,12 +1,10 @@
-"""Maakt de bedankkaartjes (A6 staand, 3 mm afloop). Nodig: pillow numpy pypdf, node + playwright."""
-import base64, io, pathlib, subprocess, sys
-import numpy as np
-from PIL import Image
+"""Maakt de bedankkaartjes (A6 staand, 3 mm afloop). Nodig: pypdf, node + playwright."""
+import base64, pathlib, subprocess, sys
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import RectangleObject
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT, ROOT = HERE.parent, HERE.parents[2]
+OUT = HERE.parent
 WORK = pathlib.Path(sys.argv[1]).resolve()
 WINE, CREAM = "#590000", "#F5F1E8"
 
@@ -17,22 +15,11 @@ TEXT = {
    body="It means a lot to me<br>that you chose Doxa Essence.<br>I packed your order myself.<br><br>I’d like to hear what you think of the scent.<br>Feel free to let me know.", sign="Regards,"),
 }
 
-def logo(color):
-    """Het originele logo, vergroot en licht verscherpt, met transparante achtergrond."""
-    im = Image.open(ROOT/"public/brand/doxa-logo.png").convert("L").crop((240,200,812,426))
-    im = im.resize((im.width*6, im.height*6), Image.BICUBIC)
-    a = np.clip((np.asarray(im, float)-27)/(238-27), 0, 1)      # 0 = bordeaux, 1 = creme
-    a = np.clip((a-.42)*2.2+.5, 0, 1)
-    rgba = Image.new("RGBA", im.size, color)
-    rgba.putalpha(Image.fromarray((a*255).astype("uint8")))
-    buf = io.BytesIO(); rgba.save(buf, "PNG")
-    return f'<img class="logo" src="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}">'
-
 # Druppelkruis, nagetekend van het aangeleverde beeld; oorsprong = midden van de drie bovenste druppels
 DROP = "M0-96C24-159.6 84-209.9 84-281.2C84-311.7 66.6-363 0-363C-66.6-363-84-311.7-84-281.2C-84-209.9-24-159.6 0-96Z"
 def symbol():
     parts = "".join(f'<path transform="{t}" d="{DROP}"/>' for t in ("", "rotate(90)", "rotate(-90)", "translate(0 160) rotate(180)"))
-    return f'<svg class="symbol" viewBox="-363 -373 746 906" fill="{WINE}">{parts}</svg>'
+    return f'<svg class="symbol" viewBox="-373 -373 746 906" fill="currentColor">{parts}</svg>'
 
 f = lambda n: base64.b64encode((HERE/n).read_bytes()).decode()
 CSS = f"""
@@ -42,20 +29,20 @@ body{{font-family:B;-webkit-print-color-adjust:exact}}
 .p{{width:111mm;height:154mm;position:relative;overflow:hidden;break-after:page;text-align:center}}.p:last-child{{break-after:auto}}
 .p>*{{position:absolute}}
 .front{{background:{WINE};color:{CREAM}}}.back{{background:{CREAM};color:{WINE};text-align:left}}
-.front .logo{{width:64mm;left:23.5mm;top:64mm}}
+.front .symbol{{width:46mm;height:55.87mm;left:32.5mm;top:43mm}}
+.front .name{{left:0;right:0;top:127mm;font:17pt/1 B;letter-spacing:.2em;padding-left:.2em;text-align:center}}
 .back>*{{left:15mm}}
 .line{{display:flex;align-items:flex-end;gap:3mm;width:81mm;font:15pt/1 B}}
 .line i{{flex:1;border-bottom:.25mm solid {WINE};margin-bottom:.8mm}}
 .to{{top:24mm}}.back h2{{font:400 16.5pt/1.3 B;top:42mm;white-space:nowrap}}
 .back p{{font:10.5pt/1.65 B;top:54mm;white-space:nowrap}}.sign{{top:111mm}}
-.brand{{top:125mm;display:flex;align-items:center;gap:5mm;font:14pt/1 B;letter-spacing:.16em;white-space:nowrap}}
-.symbol{{height:17.4mm;display:block;overflow:visible}}
+.brand{{top:132mm;font:11pt/1 B;letter-spacing:.16em}}
 """
 def html(t):
     return f"""<!doctype html><meta charset=utf-8><style>{CSS}</style>
-<section class="p front">{logo(CREAM)}</section>
+<section class="p front">{symbol()}<div class="name">DOXA ESSENCE</div></section>
 <section class="p back"><div class="line to">{t['to']}<i></i></div>
-<h2>{t['head']}</h2><p>{t['body']}</p><div class="line sign">{t['sign']}<i></i></div><div class="brand">{symbol()}<span>DOXA ESSENCE</span></div></section>"""
+<h2>{t['head']}</h2><p>{t['body']}</p><div class="line sign">{t['sign']}<i></i></div><div class="brand">DOXA ESSENCE</div></section>"""
 
 for k, t in TEXT.items():
     (WORK/f"{k}.html").write_text(html(t))
