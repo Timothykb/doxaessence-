@@ -1,0 +1,20 @@
+{
+ "skill": "97be1c24.74e8e759",
+ "harness": "1.1",
+ "name": "Doxa & Timothy",
+ "prompt": "een widget met doxa essence en timothy boona netjes onder elkaar op 1 widget",
+ "look": {
+  "level": 2,
+  "style": "Printed Box",
+  "idea": "Both names, one under the other",
+  "hero": "DOXA ESSENCE over TIMOTHY BOONA",
+  "archetype": "headline",
+  "palette": "burgundy #590000 with cream #F5F1E8",
+  "type": "serif capitals of the logo, as outlines"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}
