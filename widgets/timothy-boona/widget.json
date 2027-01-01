@@ -1,0 +1,18 @@
+{"skill": "97be1c24.cbd3ac6b", "harness": "1.1", 
+  "name": "Timothy Boona",
+  "prompt": "een widget met TIMOTHY BOONA en daaronder iets kleiner content",
+  "look": {
+    "level": 2,
+    "style": "Printed Box",
+    "idea": "The name, with content below it",
+    "hero": "TIMOTHY BOONA",
+    "archetype": "headline",
+    "palette": "burgundy #590000 with cream #F5F1E8",
+    "type": "serif capitals of the logo, as outlines"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": []
+}
