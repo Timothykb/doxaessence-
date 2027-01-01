@@ -24,6 +24,9 @@ function graph(req, res, url) {
     const since = Number(q.get('since')) * 1000, age = Math.round((now - since) / DAY), w = (1 + (age % 7) / 10) * (1.5 - age / 200);
     if (Number(q.get('until')) * 1000 - since > DAY * 1.1 || q.get('metric_type') !== 'total_value') return bad(res, 100, 'bad range');
     if (q.get('breakdown')) return ok(res, { data: [{ name: metric[0], total_value: { breakdowns: [{ results: metric[0] === 'follows_and_unfollows' ? [{ dimension_values: ['FOLLOWER'], value: Math.round(14 * w) }, { dimension_values: ['NON_FOLLOWER'], value: 4 }] : [{ dimension_values: ['FOLLOWER'], value: 200 }, { dimension_values: ['NON_FOLLOWER'], value: 500 }] }] } }] });
+    // The names Meta documents for day totals with Instagram Login (checked against v27.0)
+    const unknown = metric.find(m => !['accounts_engaged', 'comments', 'likes', 'profile_links_taps', 'profile_views', 'reach', 'replies', 'saves', 'shares', 'total_interactions', 'views', 'website_clicks'].includes(m));
+    if (unknown) return bad(res, 100, `(#100) metric ${unknown} is not valid`);
     return ok(res, { data: metric.map(m => tv(m, Math.round({ views: 1300, reach: 700, total_interactions: 90, likes: 60 }[m] * w || 8 * w))) });
   }
   const m = media.find(x => path === `/${x.id}/insights`);

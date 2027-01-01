@@ -12,5 +12,5 @@
   "d1_databases": [{ "binding": "DB", "database_name": "timothy-social", "migrations_dir": "migrations" }],
   "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true },
-  "vars": { "META_API_VERSION": "v25.0", "CLAUDE_MODEL": "claude-opus-5-6" }
+  "vars": { "META_API_VERSION": "v27.0", "CLAUDE_MODEL": "claude-opus-5-6" }
 }

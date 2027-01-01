@@ -19,7 +19,7 @@ export class Meta {
   async get(path, params = {}, { versioned = true } = {}) {
     if (this.budget.left <= 0) throw new BudgetSpent('call budget spent');
     this.budget.left--;
-    const url = new URL(`${this.root}${versioned ? `/${this.env.META_API_VERSION || 'v25.0'}` : ''}/${path}`);
+    const url = new URL(`${this.root}${versioned ? `/${this.env.META_API_VERSION || 'v27.0'}` : ''}/${path}`);
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) url.searchParams.set(k, v);
     url.searchParams.set('access_token', this.token);
     let res;
@@ -97,8 +97,8 @@ export const mapMedia = m => ({ external_id: m.id, published_at: new Date(m.time
 // Metric names, asked for in groups. When Meta retires one, the group falls back to one-by-one and the rest survive.
 const MEDIA_METRICS = { REEL: ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_interactions', 'ig_reels_avg_watch_time', 'reels_skip_rate'], other: ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_interactions', 'follows', 'profile_visits'] };
 const COLUMN = { saved: 'saves', total_interactions: 'interactions', ig_reels_avg_watch_time: 'avg_watch_sec', reels_skip_rate: 'skip_rate' };
-const DAY_METRICS = ['views', 'reach', 'accounts_engaged', 'total_interactions', 'likes', 'comments', 'shares', 'saves', 'replies', 'profile_links_taps'];
-const DAY_NAME = { total_interactions: 'interactions', profile_links_taps: 'link_taps' };
+const DAY_METRICS = ['views', 'reach', 'accounts_engaged', 'total_interactions', 'likes', 'comments', 'shares', 'saves', 'replies', 'profile_views', 'website_clicks'];
+const DAY_NAME = { total_interactions: 'interactions', profile_views: 'profile_visits', website_clicks: 'link_taps' };
 
 const valueOf = d => d.total_value?.value ?? d.values?.[0]?.value ?? null;
 async function metrics(api, path, names, params, retired) {

@@ -7,7 +7,7 @@ import { period, periodTotals, change, followerSeries, comparePeriods, groupBy, 
 import { listDays, hourOf, monthRange, addDays, daysBetween } from '../../shared/time.js';
 import { Alert } from './create.jsx';
 
-export const METRICS = { views: 'Views', reach: 'Reach', interactions: 'Interactions', likes: 'Likes', comments: 'Comments', shares: 'Shares', saves: 'Saves', follows: 'New followers', unfollows: 'Lost followers', link_taps: 'Link clicks' };
+export const METRICS = { views: 'Views', reach: 'Reach', interactions: 'Interactions', likes: 'Likes', comments: 'Comments', shares: 'Shares', saves: 'Saves', follows: 'New followers', unfollows: 'Lost followers', profile_visits: 'Profile visits', link_taps: 'Website clicks' };
 const PERIODS = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days'], [182, '6 months'], [365, '12 months']];
 const Delta = ({ v, bad }) => v === null || v === undefined ? <small class="muted">no comparison yet</small> : Math.abs(v) < 0.005 ? <small class="muted">unchanged</small> : <small class={(v > 0) !== !!bad ? 'up' : 'down'}>{v > 0 ? '▲' : '▼'} {Math.abs(v * 100).toFixed(0)}%</small>;
 
@@ -24,13 +24,13 @@ export function Kpis({ days }) {
   const reels = l => median(l.filter(p => p.format === 'REEL').map(p => p.performance)), er = l => median(l.map(p => p.er)), rel = (a, b) => (a && b ? a / b - 1 : null);
   const K = ({ n, v, sub }) => <div class="kpi"><small class="muted">{n}</small><b>{v}</b>{sub}</div>;
   const metric = k => <K key={k} n={METRICS[k]} v={fmt(now[k]?.total)} sub={now[k]?.total == null ? <small class="muted">not available</small> : now[k].days < now[k].of ? <small class="muted">{now[k].days} of {now[k].of} days known</small> : <Delta v={change(now[k], prev[k])} bad={k === 'unfollows'} />} />;
-  return <><div class="kpis">
+  return <><div class="kpis five">
     <K n="Followers" v={fmt(followers?.followers)} sub={<small class="muted">{followers ? `on ${date(followers.day)}` : 'not available'}</small>} />
     <K n="Net follower growth" v={net === null ? '–' : signed(net)} sub={<small class="muted">{net === null ? 'not available' : 'gained minus lost'}</small>} />
     {Object.keys(METRICS).map(metric)}
     <K n="Engagement rate" v={pct(er(posts))} sub={<small class="muted">typical post, {posts.length} posts</small>} />
     <K n="Typical Reel" v={fmt(reels(posts))} sub={reels(posts) === null ? <small class="muted">no Reels in this period</small> : <Delta v={rel(reels(posts), reels(before))} />} />
-  </div><p class="muted small">{date(r.start)} to {date(r.end)}, compared with the same number of days before. Account totals add up daily figures, so reach counts someone once per day, not once per period. Profile visits exist per post only, and Instagram has replaced impressions with views.{days === 1 ? ' Today is still counting, and Instagram can run up to 48 hours behind.' : ''}</p></>;
+  </div><p class="muted small">{date(r.start)} to {date(r.end)}, compared with the same number of days before. Account totals add up daily figures, so reach counts someone once per day, not once per period. Instagram has replaced impressions with views.{days === 1 ? ' Today is still counting, and Instagram can run up to 48 hours behind.' : ''}</p></>;
 }
 
 function Development({ days }) {

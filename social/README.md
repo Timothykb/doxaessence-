@@ -49,10 +49,10 @@ pnpm wrangler secret put ANTHROPIC_API_KEY
 ## Connect Instagram
 
 1. Make the account professional (Creator or Business) in the Instagram app.
-2. At developers.facebook.com, create a Business app and add Instagram with Instagram Login.
-3. Add @timothy.boona as Instagram tester, and accept the invitation in Instagram.
-4. Generate a token with `instagram_business_basic` and `instagram_business_manage_insights`.
-5. Paste it in the dashboard under Settings, Instagram.
+2. At developers.facebook.com, choose Create App, use case Other, type Business.
+3. Add the Instagram product with Set up. This opens API setup with Instagram login.
+4. Under Generate access tokens, add @timothy.boona and log in. The account must be public. If Meta asks for a role, add it under App Roles as Instagram tester and accept the invitation in Instagram.
+5. The token needs `instagram_business_basic` and `instagram_business_manage_insights`. Paste it in the dashboard under Settings, Instagram.
 
 For the login button instead of a token, set `IG_APP_ID` and `IG_APP_SECRET`, and register `https://<your address>/api/connect/instagram/callback` as redirect address.
 
@@ -69,7 +69,7 @@ Settings, Import posts reads the CSV export of Meta Business Suite. Posts and da
 - Instagram does not share retention curves, the interests of followers, or private figures of others. Spoken hooks are not transcribed; the hook is taken from the caption unless you correct it.
 - Reach over a period adds up days, so one person can count more than once.
 - Demographics need at least 100 followers.
-- It does not publish posts.
+- It does not publish posts, and it does not collect Stories.
 - Stored history starts at the first update, as far back as Instagram allows.
 
 ## Develop and test
