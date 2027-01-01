@@ -1,18 +1,20 @@
-{"skill": "97be1c24.0f469c00", "harness": "1.1", 
-  "name": "Doxa Essence",
-  "prompt": "een widget waarbij er staat DOXA ESSENCE met mijn kleur en lettertype",
-  "look": {
-    "level": 2,
-    "style": "Printed Box",
-    "idea": "The brand name at a glance",
-    "hero": "DOXA",
-    "archetype": "headline",
-    "palette": "burgundy #590000 with cream #F5F1E8",
-    "type": "serif capitals of the logo, as outlines"
-  },
-  "hosts": [],
-  "location": false,
-  "settings": [],
-  "connector": null,
-  "updates": []
+{
+ "skill": "97be1c24.2cc26fdb",
+ "harness": "1.1",
+ "name": "Doxa Essence",
+ "prompt": "een widget waarbij er staat DOXA ESSENCE met mijn kleur en lettertype, als dit logo: de naam op een regel",
+ "look": {
+  "level": 2,
+  "style": "Printed Box",
+  "idea": "The logo on one line",
+  "hero": "DOXA ESSENCE",
+  "archetype": "headline",
+  "palette": "burgundy #590000 with cream #F5F1E8",
+  "type": "serif capitals of the logo, as outlines"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
 }
