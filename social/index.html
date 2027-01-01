@@ -1,9 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Timothy Boons, social intelligence</title>
-<link rel="icon" href="/icon.svg" type="image/svg+xml"><script src="/theme.js"></script>
+<meta charset="utf-8"><title>Timothy Instagram</title>
+<meta name="claude:search" content="A private social media dashboard for one Instagram account: figures per post and per month, what works and why, a content calendar with pipeline, experiments, reports, and Claude for ideas, hooks, captions and trends. You add figures from screenshots, an export or by hand, then plan and ask. Wine-red sidebar with white panels, charts and tables. Also known as Instagram analytics, content planner or social media manager.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// Before the first paint: follow Claude's light or dark theme, or the choice made in Settings.
+(function () {
+  var r = document.documentElement, q = matchMedia('(prefers-color-scheme: dark)'), get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  window.applyMode = function () { var m = window.chosenMode || get('mode') || 'system', on = m === 'system' ? r.dataset.theme || (q.matches ? 'dark' : 'light') : m; if (r.dataset.mode !== on) r.dataset.mode = on; };
+  r.dataset.palette = get('palette') || 'bordeaux'; window.applyMode();
+  q.addEventListener('change', window.applyMode); new MutationObserver(window.applyMode).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
 </head>
 <body><div id="app"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>

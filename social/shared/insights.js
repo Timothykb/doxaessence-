@@ -1,6 +1,6 @@
 // Turns calculations into statements: the morning briefing, alerts and report data.
 import { groupBy, ranked, periodTotals, change, period, median, permutationTest, explainPost, comparePeriods, postingGap, trendScore, followerSeries, MATURE_DAYS, pct, times, MIN_BASELINE } from './analytics.js';
-import { addDays, daysBetween, dayOf } from './time.js';
+import { addDays, daysBetween } from './time.js';
 
 const n0 = v => Math.round(v).toLocaleString('en-GB');
 const signed = v => `${v >= 0 ? 'up' : 'down'} ${Math.abs(v * 100).toFixed(0)}%`;
@@ -18,7 +18,7 @@ export function briefing({ rows, daily, snapshots, trends, planner, today, days 
     out.push({ q: 'How is the account doing?', a: t, link: 'analytics' });
   } else if (rows.length) {
     const recent = rows.filter(p => p.day >= r.start);
-    out.push({ q: 'How is the account doing?', a: `${recent.length} posts in the last ${days} days. Account totals appear once Instagram is connected.`, link: 'settings' });
+    out.push({ q: 'How is the account doing?', a: `${recent.length} ${recent.length === 1 ? 'post' : 'posts'} in the last ${days} days. Account totals appear once you add daily figures in Settings.`, link: 'setup' });
   }
   const g = [...cats, ...hooks, ...formats].filter(x => x.lift !== null);
   const up = [...g].sort((a, b) => b.lift - a.lift)[0], down = [...g].sort((a, b) => a.lift - b.lift)[0];
@@ -27,7 +27,7 @@ export function briefing({ rows, daily, snapshots, trends, planner, today, days 
   const star = rows.filter(p => p.multiple !== null && p.day >= addDays(today, -60)).sort((a, b) => b.multiple - a.multiple)[0];
   if (star && star.multiple >= 1.3) {
     const e = explainPost(star);
-    out.push({ q: 'What are people responding to?', a: `“${title(star)}” reached ${times(star.multiple)} your typical ${star.performanceBasis}.${e.drivers[0]?.up ? ` ${e.drivers[0].label} were ${times(e.drivers[0].ratio)} your usual rate. ${e.drivers[0].text}` : ''}`, link: `post/${star.id}` });
+    out.push({ q: 'What are people responding to?', a: `“${title(star)}” reached ${times(star.multiple)} your typical ${star.performanceBasis}.${e.drivers[0]?.up ? ` ${e.drivers[0].label} were ${times(e.drivers[0].ratio)} your usual rate. ${e.drivers[0].text}` : ''}`, link: `post-${star.id}` });
   }
   const trend = (trends || []).filter(t => ['Emerging', 'Growing'].includes(t.stage) && daysBetween(t.last_seen_on, today) <= 10).map(t => ({ ...t, score: trendScore(t) })).sort((a, b) => b.score - a.score)[0];
   if (trend) out.push({ q: 'What is emerging?', a: `${trend.name} (${trend.stage.toLowerCase()}, score ${trend.score}). ${trend.how_to_use || ''}`.trim(), link: 'trends' });
@@ -38,9 +38,9 @@ export function briefing({ rows, daily, snapshots, trends, planner, today, days 
 export function nextMove({ rows, planner, cats, hooks, today }) {
   const open = (planner || []).filter(i => !['published', 'review'].includes(i.stage));
   const due = open.filter(i => i.planned_at && i.planned_at.slice(0, 10) === today)[0];
-  if (due) return { a: `“${due.title}” is planned for today and is in ${due.stage}.`, link: `plan/${due.id}` };
+  if (due) return { a: `“${due.title}” is planned for today and is in ${due.stage}.`, link: `plan-${due.id}` };
   const ready = open.find(i => i.stage === 'ready');
-  if (ready) return { a: `“${ready.title}” is ready to publish.`, link: `plan/${ready.id}` };
+  if (ready) return { a: `“${ready.title}” is ready to publish.`, link: `plan-${ready.id}` };
   const best = cats.filter(c => c.lift >= 1.2).sort((a, b) => b.lift - a.lift)[0], hook = hooks.filter(h => h.lift >= 1.1 && h.name !== 'No text hook').sort((a, b) => b.lift - a.lift)[0];
   if (best) return { a: `A ${best.name.toLowerCase()} post${hook ? ` that opens with a ${hook.name.toLowerCase()} hook` : ''}. It is your strongest theme and the last one was ${daysBetween(best.lastDay, today)} days ago.`, link: 'ideas' };
   if (open.length) return { a: `Nothing is scheduled today. ${open.length === 1 ? 'One idea is' : `${open.length} ideas are`} waiting in the pipeline.`, link: 'calendar' };
@@ -48,7 +48,7 @@ export function nextMove({ rows, planner, cats, hooks, today }) {
 }
 
 /** Alerts. Thresholds are deliberately high, so a normal wobble stays quiet. */
-export function findAlerts({ rows, daily, snapshots, trends, creators, audience, sync, connections, today, now = new Date() }) {
+export function findAlerts({ rows, daily, snapshots, trends, creators, audience, figuresDay, today, now = new Date() }) {
   const out = [], add = (key, priority, impact, t, why, evidence, action, link) => out.push({ dedupe_key: key, priority, impact, title: t, why, evidence, action, link });
   const mature = rows.filter(p => p.ageDays >= 2 && p.er !== null);
   const recent = mature.slice(0, 6), before = mature.slice(6, 26);
@@ -59,12 +59,12 @@ export function findAlerts({ rows, daily, snapshots, trends, creators, audience,
   }
   for (const p of rows.filter(x => x.ageDays <= 14 && x.multiple >= 2.5).slice(0, 2)) {
     const e = explainPost(p);
-    add(`outlier-${p.id}`, 'high', 'High', `“${title(p).slice(0, 70)}” is doing unusually well`, 'A follow-up works best while people still remember the first one.', `${n0(p.performance)} ${p.performanceBasis} against a typical ${n0(p.typical)} (${times(p.multiple)}).${e.drivers[0]?.up ? ` ${e.drivers[0].label}: ${e.drivers[0].value}, usually ${e.drivers[0].typical}.` : ''}`, 'Make a part two this week, and reply to the comments.', `post/${p.id}`);
+    add(`outlier-${p.id}`, 'high', 'High', `“${title(p).slice(0, 70)}” is doing unusually well`, 'A follow-up works best while people still remember the first one.', `${n0(p.performance)} ${p.performanceBasis} against a typical ${n0(p.typical)} (${times(p.multiple)}).${e.drivers[0]?.up ? ` ${e.drivers[0].label}: ${e.drivers[0].value}, usually ${e.drivers[0].typical}.` : ''}`, 'Make a part two this week, and reply to the comments.', `post-${p.id}`);
   }
   const gap = postingGap(rows), last = rows[0]?.day;
   if (last) {
     const quiet = daysBetween(last, today), limit = Math.max(5, (gap || 3) * 2);
-    if (quiet >= limit) add(`quiet-${last}`, quiet >= limit * 2 ? 'high' : 'medium', 'Medium', `No new post for ${quiet} days`, 'Without new posts there is nothing to learn from, and reach falls back.', `Last post on ${last}.${gap ? ` You usually post every ${gap} days.` : ''}`, 'Take the idea that is furthest along in your pipeline and finish that one.', 'calendar');
+    if (quiet >= limit) add(`quiet-${last}`, quiet >= limit * 2 ? 'high' : 'medium', 'Medium', `No new post for ${quiet} days`, 'Without new posts there is nothing to learn from. Did you post? Then add it here.', `Last post in this dashboard: ${last}.${gap ? ` You usually post every ${gap} days.` : ''}`, 'Take the idea that is furthest along in your pipeline and finish that one.', 'calendar');
   }
   const cut = addDays(today, -45);
   for (const c of ranked(groupBy(rows, 'category')).filter(x => x.lift !== null)) {
@@ -74,7 +74,7 @@ export function findAlerts({ rows, daily, snapshots, trends, creators, audience,
       if (r >= 1.5) add(`category-up-${c.name}`, 'medium', 'High', `${c.name} is growing`, 'Interest in this theme is rising with your audience.', `A typical post now gets ${times(r)} what it got before ${cut} (${fresh.length} recent posts, ${old.length} earlier).`, `Plan two more ${c.name.toLowerCase()} posts in the next two weeks.`, 'ideas');
     }
     const idle = daysBetween(c.lastDay, today);
-    if (c.lift >= 1.4 && idle >= 21) add(`revisit-${c.name}`, 'medium', 'Medium', `Your ${c.name.toLowerCase()} posts are worth bringing back`, 'This theme did better than the rest and then stopped.', `${times(c.lift)} your other posts over ${c.n} posts (${c.confidence}). Last one ${idle} days ago.`, 'Recreate the best one with a new opening.', `post/${[...c.posts].sort((a, b) => b.performance - a.performance)[0].id}`);
+    if (c.lift >= 1.4 && idle >= 21) add(`revisit-${c.name}`, 'medium', 'Medium', `Your ${c.name.toLowerCase()} posts are worth bringing back`, 'This theme did better than the rest and then stopped.', `${times(c.lift)} your other posts over ${c.n} posts (${c.confidence}). Last one ${idle} days ago.`, 'Recreate the best one with a new opening.', `post-${[...c.posts].sort((a, b) => b.performance - a.performance)[0].id}`);
   }
   const g = daily.follows || {}, l = daily.unfollows || {}, net = Object.fromEntries(Object.keys(g).filter(d => l[d] !== undefined).map(d => [d, g[d] - l[d]]));
   const w = period(14, today), tn = periodTotals({ net }, w.start, w.end).net, tp = periodTotals({ net }, w.prevStart, w.prevEnd).net;
@@ -89,11 +89,8 @@ export function findAlerts({ rows, daily, snapshots, trends, creators, audience,
     const peak = [...online].sort((a, b) => b.value - a.value).slice(0, 4).map(x => Number(x.key)), at = rows.slice(0, 12).filter(p => peak.some(h => Math.abs(h - p.hour) <= 1)).length;
     if (at <= 3) add('posting-time', 'low', 'Low', 'You often post when fewer followers are online', 'Early responses come from followers who see it straight away.', `Most followers are online around ${peak.sort((a, b) => a - b).map(h => `${h}:00`).join(', ')}. ${at} of your last ${Math.min(12, rows.length)} posts went out near those hours.`, 'Test one of those hours for four posts as an experiment.', 'experiments');
   }
-  for (const c of connections || []) {
-    if (c.status === 'error') add(`connection-${c.provider}`, 'high', 'High', `The ${c.provider === 'instagram' ? 'Instagram' : 'Facebook'} connection stopped working`, 'New numbers are not coming in.', c.error || 'The token was rejected.', 'Reconnect it in Settings.', 'settings');
-    else if (c.expires_at && (new Date(c.expires_at) - new Date(now)) / 864e5 < 7) add(`expiring-${c.provider}`, 'high', 'High', `The ${c.provider === 'instagram' ? 'Instagram' : 'Facebook'} connection expires soon`, 'After that, new numbers stop coming in.', `Expires on ${dayOf(c.expires_at)}.`, 'Reconnect it in Settings.', 'settings');
-  }
-  if (sync?.status === 'failed') add(`sync-${dayOf(sync.started_at)}`, 'high', 'Medium', 'The last update from Instagram failed', 'The dashboard shows older numbers until an update succeeds.', sync.error || 'Unknown error', 'Press Update now. If it fails again, reconnect in Settings.', 'settings');
+  const age = figuresDay ? daysBetween(figuresDay, today) : 0;
+  if (age >= 10) add(`figures-${figuresDay}`, age >= 21 ? 'high' : 'medium', 'High', `Your newest figures are ${age} days old`, 'Every conclusion here is only as fresh as the numbers behind it.', `Last figures from ${figuresDay}.`, 'Add a few screenshots or a new export in Settings.', 'setup');
   const order = { high: 0, medium: 1, low: 2 };
   return out.sort((a, b) => order[a.priority] - order[b.priority]);
 }

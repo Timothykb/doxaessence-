@@ -5,6 +5,9 @@ import { briefing, findAlerts, reportData } from '../shared/insights.js';
 import { guessCategory, guessHookType, firstLine } from '../shared/classify.js';
 import * as T from '../shared/time.js';
 import { rowsFromCsv } from '../src/csv.js';
+import { addNumbers } from '../src/store.js';
+import { fit } from '../src/ai.js';
+import { lastPeriod, postRow } from '../src/backend.js';
 
 const now = new Date('2026-12-31T12:00:00Z');
 const post = (i, o = {}) => ({ id: i, format: 'REEL', published_at: new Date(now - (i * 3 + 8) * 864e5).toISOString(), views: 1000, reach: 800, likes: 50, comments: 5, shares: 5, saves: 5, interactions: null, caption: '', category_id: 1, hook_type: 'Statement', ...o });
@@ -77,4 +80,27 @@ test('Business Suite export, and a Dutch file with semicolons', () => {
 test('trend score ignores unknown parts and rewards low competition', () => {
   assert.equal(A.trendScore({}), null); assert.equal(A.trendScore({ relevance: 80 }), 80);
   assert.ok(A.trendScore({ relevance: 80, competition: 10 }) > A.trendScore({ relevance: 80, competition: 90 }));
+});
+test('hidden likes do not make a post look weak', () => {
+  const [p] = A.enrich([post(1, { views: null, reach: null, likes: null, comments: 11, shares: null, saves: null })], { now });
+  assert.equal(p.performance, null); assert.equal(A.publicStats([p], 1000, now).er, null);
+});
+test('history keeps known values, and unchanged numbers add nothing', () => {
+  let h = addNumbers([], { likes: 10, comments: 2 }, 'public', '2026-12-01'); h = addNumbers(h, { views: 500 }, 'manual', '2026-12-05');
+  assert.equal(h.length, 2); assert.equal(h[1].likes, 10); assert.equal(h[1].reach, null); assert.equal(addNumbers(h, { views: 500 }, 'manual', '2026-12-09'), h);
+  assert.equal(addNumbers(h, { views: 600 }, 'manual', '2026-12-05').length, 2); assert.equal(addNumbers([], {}, 'import', '2026-12-05').length, 0);
+});
+test('answers from Claude are brought into shape', () => {
+  const shape = { kind: 'post|other', list: [{ a: 'text', n: 0 }], t: 'text' };
+  assert.deepEqual(fit({ kind: 'POST', list: [{ a: 3, n: '4' }, { n: 'x' }] }, shape), { kind: 'post', list: [{ a: '3', n: 4 }, { a: '', n: null }], t: '' });
+  assert.deepEqual(fit(null, shape), { kind: 'other', list: [], t: '' });
+});
+test('periods for reports, and a warning when figures are old', () => {
+  assert.deepEqual(lastPeriod('weekly', '2027-01-01'), { start: '2026-12-21', end: '2026-12-27' }); assert.deepEqual(lastPeriod('monthly', '2027-01-01'), { start: '2026-12-01', end: '2026-12-31' });
+  const e = { rows: [], daily: {}, trends: [], creators: [], audience: {}, today: '2026-12-31', now };
+  assert.equal(findAlerts({ ...e, figuresDay: '2026-12-28' }).length, 0); assert.equal(findAlerts({ ...e, figuresDay: '2026-12-01' })[0].priority, 'high');
+});
+test('bad input is refused', () => {
+  assert.throws(() => postRow({ format: 'X', published_at: '2026-01-01' })); assert.throws(() => postRow({ format: 'REEL', published_at: '' })); assert.throws(() => postRow({ format: 'REEL', published_at: '2026-01-01', likes: '-1' })); assert.throws(() => postRow({ format: 'REEL', published_at: '2026-01-01', permalink: 'javascript:alert(1)' }));
+  assert.equal(postRow({ format: 'REEL', published_at: '2026-01-01', likes: '' }).likes, null);
 });

@@ -1,89 +1,65 @@
-// Runs the real Worker with a real local database against the stand-in servers, then opens it in a browser.
-import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// Opens the built page the way Claude does: sandboxed, with the same content policy, against a stand-in for window.claude.
+import { createServer } from 'node:http';
+import { readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { start, seen } from './mock.mjs';
-
-const PORT = 8799, MOCK = 8798, base = `http://127.0.0.1:${PORT}`, dir = mkdtempSync(join(tmpdir(), 'social-')), shots = process.env.SHOTS, PW = 'correct-horse-battery';
-const env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false', CLOUDFLARE_API_TOKEN: '' }, W = ['exec', 'wrangler'];
-const mock = await start(MOCK);
-execFileSync('pnpm', [...W, 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', dir], { env, stdio: 'pipe' });
-const vars = { DASHBOARD_PASSWORD: PW, SESSION_SECRET: 'x'.repeat(40), ANTHROPIC_API_KEY: 'test-key', ANTHROPIC_BASE_URL: `http://127.0.0.1:${MOCK}`, GRAPH_IG_BASE: `http://127.0.0.1:${MOCK}`, GRAPH_FB_BASE: `http://127.0.0.1:${MOCK}` };
-const srv = spawn('pnpm', [...W, 'dev', '--port', PORT, '--ip', '127.0.0.1', '--persist-to', dir, ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`])], { env, detached: true });
-let log = ''; srv.stdout.on('data', d => { log += d; }); srv.stderr.on('data', d => { log += d; });
-const stop = () => { try { process.kill(-srv.pid); } catch {} mock.close(); rmSync(dir, { recursive: true, force: true }); };
-let cookie = '', n = 0;
-const call = async (method, path, body, o = {}) => { const r = await fetch(`${base}/api/${path}`, { method, headers: { Cookie: cookie, Origin: base, 'Content-Type': 'application/json', ...o.headers }, body: body && JSON.stringify(body), redirect: 'manual' }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; } return { s: r.status, j, h: r.headers }; };
-const ok = async (...a) => { const r = await call(...a); assert.equal(r.s, 200, `${a[0]} ${a[1]}: ${JSON.stringify(r.j)}`); return r.j; };
-const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
+const { chromium } = createRequire(import.meta.url)('playwright');
+const html = readFileSync(new URL('../dist/index.html', import.meta.url)), seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url))), shots = process.env.SHOTS; if (shots) mkdirSync(shots, { recursive: true });
+const CSP = "sandbox allow-scripts allow-forms; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'";
+const srv = createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP }); r.end(html); }).listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r)); const url = `http://127.0.0.1:${srv.address().port}/`;
+const NOW = Date.parse('2027-01-01T12:00:00Z'), day = n => new Date(NOW - n * 864e5).toISOString().slice(0, 10), DB = {}, asks = [], notes = [], files = []; let hot = {};
+const set = (c, id, v) => { (DB[c] ||= {})[id] = v; };
+set('accounts', 101, { is_own: true, username: 'timothy.boona', name: 'Timothy Boona', bio: seed.bio, website: null, picture: true, checked_at: new Date(NOW).toISOString(), history: [{ day: day(0), followers: 1654, following: 979, media_count: null, source: 'public' }] });
+set('categories', 201, { name: 'Lifestyle', keywords: 'dump,birthday', archived: false }); set('categories', 202, { name: 'Faith and Christianity', keywords: 'god,blessed', archived: false });
+seed.posts.forEach(([at, caption, id, likes, comments], i) => set('posts', 301 + i, { account_id: 101, external_id: `link:https://www.instagram.com/p/${id}/`, permalink: `https://www.instagram.com/p/${id}/`, published_at: at, caption, format: 'IMAGE', hook: caption, hook_type: 'Statement', topic: null, category_id: i % 2 ? 202 : 201, label_source: 'rule', duration_sec: null, source: 'public', history: [{ day: day(0), views: null, reach: null, likes, comments, shares: null, saves: null, interactions: null, avg_watch_sec: null, skip_rate: null, follows: null, profile_visits: null, source: 'public' }] }));
+const bind = async ctx => { await ctx.exposeFunction('__db', (k, a, b, c) => k === 'all' ? DB[a] || {} : k === 'set' ? void set(a, b, c) : k === 'del' ? void delete DB[a]?.[b] : k === 'ask' ? void asks.push({ kind: a, ...b }) : k === 'file' ? void files.push([a, b]) : k === 'hot' ? hot : void notes.push(a)); await ctx.clock.setFixedTime(NOW); await ctx.addInitScript({ path: new URL('./fake.js', import.meta.url).pathname }); };
+const br = await chromium.launch(), errors = []; let n = 0;
+const part = process.argv[2]; // flow or views, so both can run at the same time; nothing means all
+const t = async (name, fn, views) => { if (part && (part === 'views') !== !!views) return; await fn(); n++; console.log('ok -', name); };
 try {
-  for (let i = 0; ; i++) { try { await fetch(`${base}/api/session`); break; } catch { if (i > 80) throw new Error('server did not start'); await new Promise(r => setTimeout(r, 500)); } }
-  await t('everything is closed without a session', async () => { for (const p of ['data', 'export', 'img/1']) assert.equal((await call('GET', p)).s, 401); assert.equal((await call('POST', 'sync')).s, 401); });
-  await t('login: wrong password, other origin, right password', async () => {
-    assert.equal((await call('POST', 'login', { password: 'no' })).s, 401); assert.equal((await call('POST', 'login', { password: PW }, { headers: { Origin: 'https://evil.example' } })).s, 403);
-    const r = await call('POST', 'login', { password: PW }); assert.equal(r.s, 200); cookie = r.h.get('set-cookie').split(';')[0];
-    const good = cookie; cookie = cookie.slice(0, -3) + 'abc'; assert.equal((await call('GET', 'data')).s, 401); cookie = good;
+  const ctx = await br.newContext({ viewport: { width: 1380, height: 900 } }); await bind(ctx); const page = await ctx.newPage(); page.setDefaultTimeout(4000);
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()); });
+  const to = async p => { await page.evaluate(x => { location.hash = x; }, p); await page.waitForTimeout(90); }, all = c => Object.entries(DB[c] || {}).map(([id, v]) => ({ id: Number(id), ...v })), until = async (f, m) => { for (let i = 0; i < 60; i++) { if (f()) return; await page.waitForTimeout(50); } assert.fail(m || String(f)); };
+  if (part === 'views') { set('planner', 401, { title: 'Terugblik op 2026', stage: 'script', format: 'REEL', platform: 'instagram', planned_at: day(-3), created_at: new Date(NOW).toISOString() }); for (let i = 0; i < 9; i++) set('posts', 500 + i, { ...DB.posts[301 + i % 4], external_id: `x${i}`, permalink: null, caption: `Voorbeeldpost ${i}`, hook: `Voorbeeldpost ${i}`, published_at: new Date(NOW - (12 + i * 4) * 864e5).toISOString(), history: [{ ...DB.posts[303].history[0], day: day(0), views: 900 + i * 130, reach: 700 + i * 90, likes: 60 + i * 4, shares: 4 + i, saves: 3 }] }); }
+  const yes = () => page.click('dialog >> text=Yes, continue');
+  await page.goto(url); await page.waitForSelector('nav');
+  await t('opens with real figures, and prepares a report and alerts once', async () => { await until(() => all('reports').length === 1); assert.match(await page.textContent('main'), /1,654/); const k = all('recs').length; await page.reload(); await page.waitForSelector('nav'); await page.waitForTimeout(400); assert.equal(all('reports').length, 1); assert.equal(all('recs').length, k); });
+  await t('hidden likes stay unknown', async () => { await to('post-301'); const x = await page.textContent('main'); assert.match(x, /likes is hidden/); assert.match(x, /Likes–/); });
+  await t('screenshot: read, match, check, save', async () => {
+    await to('setup'); await page.setInputFiles('input[type=file][accept*=png]', { name: 's.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+    await page.click('text=Read the numbers'); await page.waitForSelector('text=Check the numbers'); assert.equal(await page.inputValue('form select >> nth=0'), '303'); assert.equal(DB.posts[303].history[0].views, null, 'nothing saved before the check');
+    assert.equal(await page.inputValue('input[name=shares] >> nth=0'), ''); await page.fill('input[name=views] >> nth=0', '4400'); await page.click('text=Save these numbers'); await until(() => DB.posts[303].history.at(-1).views === 4400); assert.equal(DB.posts[303].history.at(-1).shares, null); assert.equal(DB.posts[303].history.at(-1).comments, 40);
   });
-  await t('starts empty, with no invented figures', async () => { const d = await ok('GET', 'data'); assert.equal(d.content.length, 0); assert.deepEqual(d.daily, {}); assert.equal(d.snapshots.length, 0); assert.equal((await call('POST', 'sync')).s, 409); });
-  const rows = [{ published_at: '2026-10-01T10:00', format: 'REEL', caption: 'Alleen in import', views: '100', likes: '7' }, { published_at: '2026-12-20T10:00', format: 'REEL', caption: 'Dubbel', permalink: 'https://www.instagram.com/p/m0/', views: '10' }, { published_at: 'x', format: 'REEL' }];
-  await t('import, with bad rows reported and repeats ignored', async () => { const r = await ok('POST', 'import', { rows }); assert.equal(r.saved, 2); assert.equal(r.errors.length, 1); await ok('POST', 'import', { rows }); assert.equal((await ok('GET', 'data')).content.length, 2); });
-  await t('token of another account is refused', async () => { const r = await call('POST', 'connect/token', { provider: 'instagram', token: 'wrong-token-0123456789' }); assert.equal(r.s, 400); assert.match(r.j.error, /@someone/); });
-  const syncAll = async () => { let r, i = 0; do { const before = seen.graph.length; r = await ok('POST', 'sync'); assert.ok(seen.graph.length - before <= 40, 'call budget'); } while (!r.done && ++i < 40); return i + 1; };
-  await t('full update in bounded steps', async () => {
-    await ok('POST', 'connect/token', { provider: 'instagram', token: 'good-token-0123456789' }); await ok('POST', 'connect/token', { provider: 'facebook', token: 'good-token-0123456789' });
-    await ok('POST', 'creators', { username: '@Good.Creator' }); await ok('POST', 'creators', { username: 'private.person' });
-    const steps = await syncAll(); assert.ok(steps > 3); const d = await ok('GET', 'data');
-    assert.equal(d.content.length, 61, 'imported post m0 merged with the API post'); assert.equal(d.syncs[0].status, 'ok'); assert.match(d.syncs[0].notes.join(), /reels_skip_rate/);
-    assert.ok(Object.keys(d.daily.views).length >= 90); assert.ok(d.daily.follows && d.daily.reach_non_followers); assert.equal(d.snapshots.at(-1).followers, 2480);
-    const p = d.content.find(c => c.external_id === 'm1'); assert.equal(p.avg_watch_sec, 9.4); assert.ok(p.saves > 0); assert.ok(d.content.find(c => c.external_id === 'm59').metrics_error);
-    assert.ok(d.audience.followers.age.length && d.audience.online.length === 24); assert.equal(d.creators[0].posts.length, 10); assert.ok(d.creators[1].sync_error); assert.ok(!JSON.stringify(d).includes('token-0123'), 'no token leaves the server');
-  });
-  await t('a second update adds no duplicate history', async () => { const a = (await ok('GET', 'export')).tables; await syncAll(); const b = (await ok('GET', 'export')).tables; assert.equal(a.content.length, b.content.length); assert.equal(a.content_metrics.length, b.content_metrics.length); assert.ok(!JSON.stringify(b).includes('token_enc')); });
-  await t('hourly limit pauses, expired token is reported', async () => {
-    seen.limited = true; assert.equal((await ok('POST', 'sync')).paused, true); seen.limited = false; await syncAll();
-    seen.expired = true; assert.equal((await call('POST', 'sync')).s, 502); seen.expired = false; assert.equal((await ok('GET', 'data')).connections.find(c => c.provider === 'instagram').status, 'error');
-    await ok('POST', 'alerts'); assert.ok((await ok('GET', 'data')).recommendations.some(r => r.dedupe_key === 'connection-instagram')); await syncAll(); assert.ok(!(await ok('GET', 'data')).recommendations.some(r => r.dedupe_key === 'connection-instagram' && r.status === 'new'), 'closes itself');
-  });
-  await t('manual labels survive an update', async () => { const p = (await ok('GET', 'data')).content.find(c => c.external_id === 'm3'); await ok('PATCH', `content/${p.id}`, { hook: 'Mijn eigen hook', category_id: 1 }); await syncAll(); const q = (await ok('GET', 'data')).content.find(c => c.id === p.id); assert.equal(q.hook, 'Mijn eigen hook'); assert.equal(q.category_id, 1); });
+  await t('screenshot of the audience', async () => { await page.evaluate(() => { window.__shot = { kind: 'audience', audience: { age: [{ key: '18-24', percent: 61 }], gender: [{ key: 'F', percent: 55 }], country: [{ key: 'NL', percent: 70 }], city: [] } }; }); await page.setInputFiles('input[type=file][accept*=png]', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgo=', 'base64') }); await page.click('text=Read the numbers'); await page.click('text=These are right, save them'); await until(() => DB.accounts[101].audience); await to('audience'); assert.match(await page.textContent('main'), /Women/); });
+  await t('csv, with bad rows reported and repeats ignored', async () => { await to('setup'); const f = { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from(`Date,Caption,Views,Likes,Link\n${Array.from({ length: 9 }, (_, i) => `${day(20 + i * 4)},Uit csv ${i},${900 + i * 40},${50 + i},https://www.instagram.com/p/x${i}/`).join('\n')}\nniks,Fout,1,1,\n`) }; for (let i = 0; i < 2; i++) { await page.setInputFiles('input[accept*=csv]', f); await page.waitForSelector('text=1 rows skipped'); await page.waitForTimeout(100); } assert.equal(all('posts').length, 13); });
+  await t('by hand: post, day, profile, category, creator', async () => {
+    await page.click('text=Add account figures for a day'); await page.fill('input[name=day]', day(1)); await page.fill('input[name=reach] >> nth=-1', '321'); await page.click('text=Save day'); await until(() => Object.values(DB.daily || {})[0]?.days[day(1)]?.reach === 321);
+    await page.fill('input[name=name][placeholder]', 'x').catch(() => {}); await to('creators'); await page.fill('input[name=username]', 'https://www.instagram.com/Good.Creator/?x=1'); await page.click('text=Add creator'); await until(() => all('accounts').some(a => a.username === 'good.creator'));
+    await page.click('text=Add figures >> nth=-1'); await page.fill('dialog textarea', 'Een post'); await page.fill('dialog input[type=date]', day(3)); await page.fill('dialog input[name=likes]', '90'); await page.fill('dialog input[name=comments]', '3'); await page.click('dialog >> text=Add post'); await until(() => all('posts').some(p => p.caption === 'Een post' && p.account_id !== 101)); await page.click('dialog >> text=Close'); });
   await t('every Claude feature', async () => {
-    assert.ok((await ok('POST', 'ai/classify')).result.updated > 0);
-    for (const [k, b] of [['brand'], ['ideas', { count: 2 }], ['lab', { mode: 'hooks', input: 'x' }], ['profile'], ['creators'], ['audience'], ['post', { id: (await ok('GET', 'data')).content[5].id }]]) assert.ok((await ok('POST', `ai/${k}`, b || {})).result, k);
-    const tr = (await ok('POST', 'ai/trends', {})).result; assert.deepEqual(tr, { found: 1, dropped: 1 });
-    const d = await ok('GET', 'data'); assert.ok(d.ai.cost > 0); assert.equal(d.trends.length, 1); assert.ok(seen.claude.every(c => !JSON.stringify(c.b).includes('token-0123')));
-  });
-  await t('chat streams, and saves an idea through the tool', async () => { const r = await call('POST', 'ai/chat', { message: 'Voeg een idee toe' }); assert.match(r.j, /"idea"/); assert.match(r.j, /"done":true/); const d = await ok('GET', 'data'); assert.ok(d.planner.some(p => p.title === 'Idee uit de chat')); assert.equal(d.chat.length, 2); });
-  await t('spending limit stops Claude', async () => { await ok('PUT', 'settings', { ai_budget: 0 }); assert.equal((await call('POST', 'ai/ideas', {})).s, 402); await ok('PUT', 'settings', { ai_budget: 20 }); });
-  await t('planner, experiments, input checks', async () => {
-    const d = await ok('GET', 'data'), { id } = await ok('POST', 'planner', { title: 'Plan', planned_at: new Date().toISOString().slice(0, 10) }); await ok('PATCH', `planner/${id}`, { stage: 'published', content_id: d.content[0].id });
-    assert.equal((await call('PATCH', `planner/${id}`, { stage: 'nope' })).s, 400); assert.equal((await call('POST', 'planner', {})).s, 400); assert.equal((await call('PATCH', 'accounts/1', { username: 'x' })).s, 404); assert.equal((await call('POST', 'categories', { name: 'Fashion' })).s, 409); assert.equal((await call('DELETE', `content/${d.content[0].id}`)).s, 409);
-    const e = await ok('POST', 'experiments', { name: 'Hooktest', variable: 'Hook', metric: 'performance', label_a: 'Vraag', label_b: 'Stelling' }); for (const [i, p] of d.content.slice(6, 16).entries()) await ok('PUT', `experiments/${e.id}/items`, { content_id: p.id, variant: i % 2 ? 'a' : 'b' });
-  });
-  await t('schedule makes reports by itself, once', async () => { for (let i = 0; i < 2; i++) assert.equal((await fetch(`${base}/cdn-cgi/handler/scheduled?cron=17+*+*+*+*`)).status, 200); await new Promise(r => setTimeout(r, 2500)); const d = await ok('GET', 'data'), hour = new Date().getHours(); if (hour >= 6) assert.equal(d.reports.length, 2); await ok('POST', 'reports', { kind: 'weekly' }); await ok('POST', 'reports', { kind: 'monthly' }); assert.equal((await ok('GET', 'data')).reports.length, 2); });
-  await t('backup restores exactly, and a broken one changes nothing', async () => { const a = await ok('GET', 'export'); assert.equal((await call('POST', 'restore', { app: 'x' })).s, 400); await ok('DELETE', `planner/${a.tables.planner[0].id}`); await ok('POST', 'restore', a); const b = await ok('GET', 'export'); assert.deepEqual(b.tables, a.tables); });
-
-  const { chromium } = createRequire(import.meta.url)('playwright'), br = await chromium.launch(), errors = [];
-  const ctx = await br.newContext({ viewport: { width: 1380, height: 900 } }), page = await ctx.newPage();
-  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/401|404/.test(m.text())) errors.push(m.text()); });
-  if (shots) mkdirSync(shots, { recursive: true });
-  const snap = async name => { if (shots) await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true }); };
-  await t('browser: sign in and open every page in both modes and on a phone', async () => {
-    await page.goto(base); await page.fill('input[name=password]', PW); await page.click('button'); await page.waitForSelector('nav');
-    const id = (await ok('GET', 'data')).content[2].id, pl = (await ok('GET', 'data')).planner[0].id, all = ['overview', 'analytics', 'content', `post/${id}`, 'trends', 'ideas', 'calendar', `plan/${pl}`, 'lab', 'audience', 'creators', 'experiments', 'manager', 'reports', 'settings'];
-    for (const [mode, w] of [['light', 1380], ['dark', 1380], ['light', 390]]) { await page.setViewportSize({ width: w, height: 900 }); await page.evaluate(m => { localStorage.mode = m; document.documentElement.dataset.mode = m; }, mode); for (const p of all) { await page.evaluate(x => { location.hash = `#/${x}`; }, p); await page.waitForTimeout(140); assert.ok(await page.locator('h1').count(), p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${p} overflows at ${w}`); await snap(`${mode}-${w}-${p.split('/')[0]}`); } }
-  });
-  await t('browser: plan, ask, write, import, switch palette, sign out', async () => {
-    await page.setViewportSize({ width: 1380, height: 900 }); const to = async p => { await page.evaluate(x => { location.hash = `#/${x}`; }, p); await page.waitForTimeout(150); };
-    await to('calendar'); await page.click('text=New item'); await page.fill('dialog input[name=title]', 'Via de browser'); await page.click('dialog .btn.primary'); await page.waitForSelector('.cal >> text=Via de browser');
-    await page.locator('.board .card', { hasText: 'Via de browser' }).dragTo(page.locator('.lane').nth(2)); await page.waitForSelector('.lane:nth-child(3) >> text=Via de browser');
-    await to('manager'); await page.fill('.ask textarea', 'Hoe gaat het?'); await page.press('.ask textarea', 'Enter'); await page.waitForSelector('.msg b >> text=testantwoord');
-    await to('lab'); await page.locator('form').first().locator('textarea').fill('Een idee'); await page.click('text=Write variations'); await page.waitForSelector('article');
-    await to('settings'); await page.setInputFiles('input[type=file][accept*=csv]', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Caption,Views\n2026-09-09,Uit csv,55\n') }); await page.waitForSelector('text=1 posts saved'); await page.click('text=Ocean'); assert.equal(await page.getAttribute('html', 'data-palette'), 'ocean');
-    await page.click('text=Sign out'); await page.waitForSelector('input[name=password]');
-  });
-  assert.deepEqual(errors, []); await br.close();
-  await t('eight wrong passwords lock the login', async () => { let s; for (let i = 0; i < 9; i++) s = (await call('POST', 'login', { password: `no${i}` })).s; assert.equal(s, 429); });
-  console.log(`\n${n} checks passed`); stop(); process.exit(0);
-} catch (e) { await new Promise(r => setTimeout(r, 800)); console.error(`\nFAILED after ${n}:`, e, '\n', log.split('\n').filter(l => !l.includes('[wrangler:info]') && !l.includes('undici')).slice(-25).join('\n')); stop(); process.exit(1); }
+    await page.click('text=What can I learn?'); await until(() => all('analyses').some(a => a.kind === 'creators'));
+    await to('content'); await page.click('text=/Let Claude label/'); await until(() => all('posts').filter(p => p.account_id === 101).every(p => p.label_source === 'ai')); await page.click('text=Review as a first-time visitor'); await until(() => all('analyses').some(a => a.kind === 'profile'));
+    await to('post-303'); await page.click('text=Analyse this post'); await until(() => all('analyses').some(a => a.kind === 'post')); await to('audience'); await page.click('text=Describe my audience'); await until(() => all('analyses').some(a => a.kind === 'audience'));
+    await to('lab'); await page.click('text=Describe my style from my posts'); await until(() => DB.settings?.[1]?.brand); await page.locator('form textarea').first().fill('Een idee'); await page.click('text=Write variations'); await page.waitForSelector('article'); await to('ideas'); await page.click('text=Create ideas'); await page.waitForSelector('article'); await page.click('text=Save idea >> nth=0'); await until(() => all('planner').some(p => p.category_id === 201)); await to('overview'); await to('ideas'); assert.ok(await page.locator('article').count(), 'ideas survive a change of page');
+    await to('reports'); await page.click('button:has-text("Last month")'); await until(() => all('reports').some(r => r.narrative)); await to('trends'); await page.click('button:has-text("Search now")'); await until(() => all('trends').length === 1);
+    const s = asks.filter(a => a.search); assert.equal(s.length, 1); assert.ok(!/timothy|boona|1654|doxa/i.test(s[0].input), 'no private data in a web search'); assert.ok(asks.every(a => a.cache === false)); });
+  await t('chat: answer, idea, stop, error', async () => {
+    await to('manager'); const ask = async x => { await page.fill('.ask textarea', x); await page.press('.ask textarea', 'Enter'); };
+    await ask('Voeg een idee toe'); await page.waitForSelector('.msg b >> text=testantwoord'); await until(() => all('chat').length === 2); assert.ok(all('planner').some(p => p.title === 'Idee uit de chat')); await ask('Stop maar'); await page.click('.ask button:text-is("Stop")'); await page.waitForSelector('.ask button:text-is("Ask")'); assert.equal(all('chat').length, 2); assert.equal(await page.inputValue('.ask textarea'), 'Stop maar');
+    await page.evaluate(() => { window.__ai = 'not_granted'; }); await ask('Nog eens'); await page.waitForSelector('.toast.bad >> text=not allowed'); await page.evaluate(() => { window.__ai = null; }); await page.click('button:has-text("Start over")'); await yes(); await until(() => all('chat').length === 0); });
+  await t('calendar, pipeline, experiment', async () => {
+    await to('calendar'); await page.click('text=New item'); await page.fill('dialog input[name=title]', 'Via de browser'); await page.click('dialog .btn.primary'); await page.waitForSelector('.cal >> text=Via de browser'); await page.locator('.board .card', { hasText: 'Via de browser' }).dragTo(page.locator('.lane').nth(2)); await until(() => all('planner').find(p => p.title === 'Via de browser').stage === 'script');
+    const id = all('planner').find(p => p.title === 'Via de browser').id; await to(`plan-${id}`); await page.fill('input[name=hook]', 'Nieuwe hook'); await page.click('text=Save changes'); await until(() => DB.planner[id].hook === 'Nieuwe hook'); await page.selectOption('select[aria-label="Link the published post"]', '303'); await until(() => DB.planner[id].content_id === 303);
+    await to('experiments'); for (const [k, v] of [['name', 'Hooktest'], ['label_a', 'Vraag'], ['label_b', 'Stelling']]) await page.fill(`input[name=${k}]`, v); await page.click('text=Start experiment'); await page.selectOption('select[aria-label="Add a post to Vraag"]', '303'); await until(() => all('experiments')[0]?.items.length === 1);
+    await to('post-303'); await page.click('text=Edit labels and numbers'); await page.click('text=Remove post'); await yes(); await until(() => !DB.posts[303] && DB.planner[id].content_id === null && all('experiments')[0].items.length === 0); });
+  await t('a failed save is reported and nothing pretends to be saved', async () => { await to('ideas'); await page.evaluate(() => { window.__failWrites = true; }); const k = all('planner').length; await page.fill('input[name=title]', 'Gaat mis'); await page.click('text=Add idea'); await page.waitForSelector('.toast.bad'); assert.equal(all('planner').length, k); assert.ok(!(await page.textContent('main')).includes('Gaat mis')); await page.evaluate(() => { window.__failWrites = false; }); });
+  await t('backup restores exactly, a broken one changes nothing', async () => { await to('setup'); await page.click('button:has-text("Download backup")'); await until(() => files.length === 1); const before = JSON.stringify(DB.posts), f = { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(files[0][1]) }; const gone = all('posts')[0].id; delete DB.posts[gone]; set('planner', 999, { title: 'Later toegevoegd', stage: 'idea', format: 'REEL', created_at: new Date(NOW).toISOString() }); await page.reload(); await page.waitForSelector('nav'); await to('setup');
+    await page.setInputFiles('input[accept*=json]', { ...f, buffer: Buffer.from('{"app":"x"}') }); await yes(); await page.waitForSelector('.toast.bad'); assert.ok(DB.planner[999]); await page.setInputFiles('input[accept*=json]', f); await yes(); await until(() => !DB.planner[999]); assert.deepEqual(DB.posts, JSON.parse(before)); });
+  await t('typed text and ideas survive a new version', async () => { await to('lab'); await page.locator('form textarea').first().fill('Nog niet klaar'); hot = await page.evaluate(() => window.__snap()); await page.reload(); await page.waitForSelector('nav'); await to('lab'); assert.equal(await page.locator('form textarea').first().inputValue(), 'Nog niet klaar'); });
+  await t('every page in light, dark and on a phone', async () => {
+    const pages = ['overview', 'analytics', 'content', 'post-304', 'trends', 'ideas', 'calendar', `plan-${all('planner')[0].id}`, 'lab', 'audience', 'creators', 'experiments', 'manager', 'reports', 'setup', 'nonsense'];
+    for (const [mode, w] of [['light', 1380], ['dark', 1380], ['light', 720], ['light', 390]]) { await page.setViewportSize({ width: w, height: 900 }); await page.evaluate(m => { document.documentElement.dataset.theme = m; }, mode); for (const p of pages) { await to(p); assert.equal(await page.getAttribute('html', 'data-mode'), mode); assert.ok(await page.locator('h1').count(), p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${p} overflows at ${w}`); if (shots) await page.screenshot({ path: join(shots, `${mode}-${w}-${p.split('-')[0]}.png`), fullPage: true }); } } }, true);
+  for (const [name, init, text] of [['outside Claude', () => { window.__none = true; }, 'Open this dashboard in Claude'], ['offline', () => { window.__offline = true; }, 'cannot be reached yet']]) await t(`${name}: says so`, async () => { const c = await br.newContext(); await bind(c); await c.addInitScript(init); const p = await c.newPage(); await p.goto(url); await p.waitForSelector(`text=${text}`, { timeout: 14000 }); await c.close(); }, true);
+  assert.deepEqual(errors, []); assert.deepEqual(notes, []); console.log(`\n${n} checks passed`);
+} catch (e) { console.error(`\nFAILED after ${n}:`, e, errors, notes); process.exitCode = 1; } finally { await br.close(); srv.close(); }

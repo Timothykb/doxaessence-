@@ -1,93 +1,39 @@
-# Timothy Boons: social media dashboard
+# Timothy Instagram: social media dashboard
 
-A private dashboard for @timothy.boona. It collects figures from the official Instagram API, keeps their history, and uses Claude for analysis, ideas and writing. It is its own Cloudflare Worker with its own database and shares nothing with the Doxa Essence shop.
+A private dashboard for @timothy.boona that runs as an artifact on claude.ai. There is no server, no password and no API key. It shares nothing with the Doxa Essence shop.
 
-## What runs where
+## How it works
 
-- `src/`: the screens (Preact, built with Vite)
-- `worker/`: login, Instagram updates, Claude, reports, hourly schedule
-- `shared/`: all calculations, used by the screens, the server and the tests
-- `migrations/`: the D1 database
-- `test/`: unit tests, and a browser test against invented Instagram and Claude servers
+- `src/`: the screens (Preact). `store.js` keeps one document per item in the artifact's own database, `backend.js` checks and saves, `ai.js` holds every question to Claude.
+- `shared/`: all calculations, used by the screens and the tests.
+- `test/`: unit tests, and a browser test that runs the built page in a sandbox against a stand-in for `window.claude`.
 
-Keys live only on the server. Instagram tokens are stored encrypted with `SESSION_SECRET`; if you change that secret, connect Instagram again.
+`pnpm build` makes one file, `dist/index.html`. That file is published as the artifact, with the capabilities `db`, `sample` (with web search and images) and `downloads`. Publishing a new version keeps the stored data.
 
-## Put it online
+## Getting figures in
 
-Needs Node 22 or later, pnpm and a Cloudflare account. Run these in `social/`.
+Instagram has no live connection to a page inside Claude. Under Settings:
 
-```bash
-pnpm install
-```
+- **Screenshots** of post insights, the profile or the audience. Claude reads the numbers; nothing is saved until they are checked.
+- **CSV export** from Meta Business Suite (needs a creator or business account).
+- **By hand**, per post or per day.
 
-```bash
-pnpm run deploy
-```
-
-The first deploy creates the database. Then create its tables:
-
-```bash
-pnpm run db:migrate
-```
-
-Set the secrets. Each command asks for the value.
-
-```bash
-pnpm wrangler secret put DASHBOARD_PASSWORD
-```
-
-```bash
-pnpm wrangler secret put SESSION_SECRET
-```
-
-```bash
-pnpm wrangler secret put ANTHROPIC_API_KEY
-```
-
-`DASHBOARD_PASSWORD` needs 10 characters or more, `SESSION_SECRET` 32 random ones or more. The API key comes from the Claude Console and is billed separately from a Claude subscription.
-
-## Connect Instagram
-
-1. Make the account professional (Creator or Business) in the Instagram app.
-2. At developers.facebook.com, choose Create App, use case Other, type Business.
-3. Add the Instagram product with Set up. This opens API setup with Instagram login.
-4. Under Generate access tokens, add @timothy.boona and log in. The account must be public. If Meta asks for a role, add it under App Roles as Instagram tester and accept the invitation in Instagram.
-5. The token needs `instagram_business_basic` and `instagram_business_manage_insights`. Paste it in the dashboard under Settings, Instagram.
-
-For the login button instead of a token, set `IG_APP_ID` and `IG_APP_SECRET`, and register `https://<your address>/api/connect/instagram/callback` as redirect address.
-
-Following other creators needs a Facebook login, because Instagram only offers their public figures there. Link Instagram to a Facebook Page and use Settings, Facebook.
-
-## Without a connection
-
-Settings, Import posts reads the CSV export of Meta Business Suite. Posts and daily figures can also be typed in.
+Unknown figures stay empty. Posts with hidden likes and no views are left out of comparisons.
 
 ## What it cannot do
 
-- It is not live. It checks hourly, collects about every six hours, and Instagram can be up to 48 hours behind.
-- There is no official trend feed for Instagram or TikTok. Trend Radar uses web search every three days and shows its sources.
-- Instagram does not share retention curves, the interests of followers, or private figures of others. Spoken hooks are not transcribed; the hook is taken from the caption unless you correct it.
+- It does not collect figures by itself, and only works out alerts and reports when it is opened.
+- Trend Radar is a web search with sources, started by hand. There is no official trend feed for Instagram or TikTok.
+- Instagram does not share retention curves, interests of followers, or private figures of other creators.
 - Reach over a period adds up days, so one person can count more than once.
-- Demographics need at least 100 followers.
-- It does not publish posts, and it does not collect Stories.
-- Stored history starts at the first update, as far back as Instagram allows.
+- It does not publish posts.
+
+An earlier version ran on Cloudflare with the Instagram API. It is in the git history before version 2.0.0.
 
 ## Develop and test
 
 ```bash
-cp .dev.vars.example .dev.vars
+pnpm install && pnpm test && pnpm test:e2e
 ```
 
-```bash
-pnpm dev
-```
-
-```bash
-pnpm test
-```
-
-```bash
-pnpm test:e2e
-```
-
-The tests never contact Instagram or Claude. Metric names live in `worker/instagram.js`. When Instagram retires one, the update skips it and says so in Settings.
+`node test/e2e.mjs flow` and `node test/e2e.mjs views` run the two halves separately after `pnpm build`.

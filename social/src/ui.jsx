@@ -12,13 +12,13 @@ export const Select = ({ value, onChange, options, ...p }) => <select value={val
 
 /** A button that waits for its work, so it cannot be pressed twice. */
 export function Action({ run, children, done, kind = '', ai, confirm: ask, disabled, ...rest }) {
-  const { act, d } = useApp(), [busy, setBusy] = useState(false), alive = useRef(true);
+  const { act, d, confirm } = useApp(), [busy, setBusy] = useState(false), alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const off = ai && !d.ai.ready;
-  return <button type="button" class={`btn ${kind}`} disabled={busy || off || disabled} title={off ? 'Connect Claude in Settings to use this' : undefined} aria-busy={busy}
-    onClick={async () => { if (ask && !window.confirm(ask)) return; setBusy(true); await act(run, done); if (alive.current) setBusy(false); }} {...rest}>{busy ? (ai ? 'Claude is working…' : 'One moment…') : children}</button>;
+  return <button type="button" class={`btn ${kind}`} disabled={busy || off || disabled} title={off ? 'Claude is not available in this view' : undefined} aria-busy={busy}
+    onClick={async () => { if (ask && !await confirm(ask)) return; setBusy(true); await act(run, done); if (alive.current) setBusy(false); }} {...rest}>{busy ? (ai ? 'Claude is working…' : 'One moment…') : children}</button>;
 }
-export const NeedsClaude = () => { const { d } = useApp(); return d.ai.ready ? null : <p class="notice">Claude is not connected yet. Everything based on your own figures works; writing and interpretation need an API key. <a href="#/settings">Connect it in Settings</a>.</p>; };
+export const NeedsClaude = () => { const { d } = useApp(); return d.ai.ready ? null : <p class="notice">Claude is not available in this view. Everything based on your own figures still works. Open this page in Claude while signed in to use writing and analysis.</p>; };
 
 export function Form({ onSubmit, children, submit = 'Save', done = 'Saved', onDone, reset = true }) {
   const { act } = useApp(), [busy, setBusy] = useState(false);
@@ -32,12 +32,9 @@ export function Dialog({ title, onClose, children }) {
   useEffect(() => { ref.current.showModal(); }, []);
   return <dialog ref={ref} onClose={onClose} onClick={e => e.target === ref.current && ref.current.close()}><div class="dialogbody"><div class="panelhead"><h2>{title}</h2><button type="button" class="btn quiet" onClick={() => ref.current.close()}>Close</button></div>{children}</div></dialog>;
 }
-export function Thumb({ p, size = '' }) {
-  const [bad, setBad] = useState(false);
-  return <span class={`thumb ${size}`} aria-hidden="true">{p.thumbnail_url && !bad ? <img src={`/api/img/${p.id}`} alt="" loading="lazy" onError={() => setBad(true)} /> : <i>{FORMATS[p.format]}</i>}</span>;
-}
+export const Thumb = ({ p, size = '' }) => <span class={`thumb ${size}`} aria-hidden="true"><i>{FORMATS[p.format]}</i></span>;
 export const Multiple = ({ p }) => p.multiple === null || p.multiple === undefined ? <Tag>no baseline yet</Tag> : <Tag tone={p.multiple >= 1.3 ? 'good' : p.multiple <= 0.7 ? 'bad' : ''}>{times(p.multiple)} typical</Tag>;
-export const PostRow = ({ p, extra }) => <a class="postrow" href={`#/post/${p.id}`}><Thumb p={p} /><span class="grow"><b>{titleOf(p)}</b><small class="muted">{FORMATS[p.format]}, {date(p.published_at)}{p.category ? `, ${p.category}` : ''}</small>{extra}</span><span class="right"><b>{fmt(p.performance)}</b><small class="muted">{p.performanceBasis || 'no numbers'}</small></span><Multiple p={p} /></a>;
+export const PostRow = ({ p, extra }) => <a class="postrow" href={`#post-${p.id}`}><Thumb p={p} /><span class="grow"><b>{titleOf(p)}</b><small class="muted">{FORMATS[p.format]}, {date(p.published_at)}{p.category ? `, ${p.category}` : ''}</small>{extra}</span><span class="right"><b>{fmt(p.performance)}</b><small class="muted">{p.performanceBasis || 'no numbers'}</small></span><Multiple p={p} /></a>;
 export const External = ({ href, children }) => safeUrl(href) ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <span>{children}</span>;
 export const Text = ({ children }) => String(children || '').split(/\n{2,}/).map((p, i) => <p key={i} class="pre">{p}</p>);
 export const List = ({ items }) => <ul class="plain">{(items || []).map((x, i) => <li key={i}>{x}</li>)}</ul>;

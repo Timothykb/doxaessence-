@@ -20,6 +20,7 @@ export const confidence = n => (n < MIN_GROUP ? 'too few posts' : n < SOLID_GROU
 /** Interactions: Instagram's own total when present, otherwise the sum of the parts we have. */
 export function interactionsOf(p) {
   if (num(p.interactions) !== null) return num(p.interactions);
+  if (num(p.likes) === null) return null; // hidden likes: comments alone would look like a bad post
   const parts = [p.likes, p.comments, p.shares, p.saves].map(num).filter(x => x !== null);
   return parts.length ? sum(parts) : null;
 }
@@ -250,7 +251,7 @@ export function judgeExperiment(exp, rows) {
 /** Public numbers only, so both sides are calculated the same way. */
 export function publicStats(posts, followers, now = new Date()) {
   const recent = posts.filter(p => (new Date(now) - new Date(p.published_at)) / 864e5 <= 90);
-  const pub = recent.map(p => (num(p.likes) ?? 0) + (num(p.comments) ?? 0)), formats = {};
+  const pub = recent.filter(p => num(p.likes) !== null).map(p => num(p.likes) + (num(p.comments) ?? 0)), formats = {};
   for (const p of recent) formats[p.format] = (formats[p.format] || 0) + 1;
   const oldest = recent.map(p => p.published_at).sort()[0];
   const weeks = oldest ? Math.max(1, (new Date(now) - new Date(oldest)) / 6048e5) : null;
@@ -271,12 +272,12 @@ export function trendScore(t) {
 
 /** Transparent profile score: each check is visible, and unknown checks do not count. */
 export function profileScore(account, rows, now = new Date()) {
-  const known = !!account?.synced_at, bio = account?.bio || '', recent = rows.filter(p => (new Date(now) - new Date(p.published_at)) / 864e5 <= 30);
+  const known = !!account?.checked_at, bio = account?.bio || '', recent = rows.filter(p => (new Date(now) - new Date(p.published_at)) / 864e5 <= 30);
   const cats = {}; rows.slice(0, 30).forEach(p => { if (p.category) cats[p.category] = (cats[p.category] || 0) + 1; });
   const labelled = sum(Object.values(cats)), top3 = sum(Object.values(cats).sort((a, b) => b - a).slice(0, 3));
   const best = median(rows.slice(0, 20).map(p => p.er));
   const checks = [
-    { name: 'Profile picture', points: 10, got: known ? (account.picture_url ? 10 : 0) : null, tip: 'Use a clear photo of your face.' },
+    { name: 'Profile picture', points: 10, got: known ? (account.picture ? 10 : 0) : null, tip: 'Use a clear photo of your face.' },
     { name: 'Name people can search for', points: 15, got: known ? (/[|·\-–]/.test(account.name || '') || (account.name || '').split(/\s+/).length > 2 ? 15 : account.name ? 8 : 0) : null, tip: 'The name field is searchable. Add what you do after your name.' },
     { name: 'Biography says who it is for', points: 20, got: known ? (bio.length >= 60 ? 20 : bio.length >= 20 ? 10 : 0) : null, tip: 'Use the 150 characters: who you are, what people get, and one thing that is only true for you.' },
     { name: 'Link in profile', points: 10, got: known ? (account.website ? 10 : 0) : null, tip: 'Give interested visitors one place to go.' },
